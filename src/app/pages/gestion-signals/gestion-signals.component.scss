@@ -1,0 +1,107 @@
+/* src/app/pages/gestion-signals/gestion-signals.component.scss */
+
+.signals-container {
+  padding: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+
+  h2 {
+    margin-bottom: 20px;
+    color: #333;
+  }
+
+  .loading-spinner, .no-signals {
+    text-align: center;
+    padding: 20px;
+    color: #666;
+  }
+
+  .signal-card {
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    margin-bottom: 20px;
+    padding: 20px;
+    transition: all 0.3s ease;
+
+    &.unread {
+      border-left: 4px solid #ff6b6b;
+    }
+
+    &.read {
+      border-left: 4px solid #51cf66;
+      opacity: 0.8;
+    }
+
+    .signal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+
+      h3 {
+        margin: 0;
+        color: #333;
+        font-size: 1.2em;
+      }
+
+      .signal-date {
+        color: #666;
+        font-size: 0.9em;
+      }
+    }
+
+    .signal-body {
+      p {
+        margin: 8px 0;
+        color: #444;
+
+        strong {
+          color: #333;
+        }
+
+        .status-read {
+          color: #51cf66;
+        }
+
+        .status-unread {
+          color: #ff6b6b;
+        }
+      }
+    }
+
+    .signal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 15px;
+
+      button {
+        padding: 8px 16px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 0.9em;
+        transition: all 0.2s ease;
+
+        &.btn-mark-read {
+          background-color: #4dabf7;
+          color: white;
+
+          &:hover {
+            background-color: #339af0;
+          }
+        }
+
+        &.btn-delete {
+          background-color: #ff6b6b;
+          color: white;
+
+          &:hover {
+            background-color: #fa5252;
+          }
+        }
+      }
+    }
+  }
+}

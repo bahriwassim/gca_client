@@ -1,0 +1,128 @@
+@import "../node_modules/@ng-select/ng-select/themes/default.theme.css";
+@import  "../node_modules/@ng-select/ng-select/themes/material.theme.css";
+@import "../node_modules/angular-calendar/css/angular-calendar.css";
+@import 'ngx-toastr/toastr';
+
+/* Styles pour le support RTL/LTR */
+html[dir="rtl"] {
+  /* Inversement des directions logiques pour RTL */
+  direction: rtl;
+  text-align: right;
+  
+  .btn-01 a {
+    margin-left: 0;
+    margin-right: 10px;
+  }
+  
+  .top-sec ol li {
+    padding-left: 0;
+    padding-right: 20px;
+    margin-right: 0;
+    margin-left: 15px;
+  }
+  
+  .top-sec ol li i {
+    left: auto;
+    right: 0;
+  }
+  
+  .nav .my-nav .menu ul li {
+    margin-right: 0;
+    margin-left: 20px;
+  }
+  
+  /* Inverser les icônes */
+  .fa-angle-right:before {
+    content: "\f104"; /* angle-left */
+  }
+  
+  .fa-angle-left:before {
+    content: "\f105"; /* angle-right */
+  }
+  
+  /* Inverser les floats */
+  .float-start {
+    float: right !important;
+  }
+  
+  .float-end {
+    float: left !important;
+  }
+  
+  /* Inverser les marges et paddings */
+  .ms-1, .ms-2, .ms-3, .ms-4, .ms-5 {
+    margin-right: var(--bs-gutter-x) !important;
+    margin-left: 0 !important;
+  }
+  
+  .me-1, .me-2, .me-3, .me-4, .me-5 {
+    margin-left: var(--bs-gutter-x) !important;
+    margin-right: 0 !important;
+  }
+  
+  .ps-1, .ps-2, .ps-3, .ps-4, .ps-5 {
+    padding-right: var(--bs-gutter-x) !important;
+    padding-left: 0 !important;
+  }
+  
+  .pe-1, .pe-2, .pe-3, .pe-4, .pe-5 {
+    padding-left: var(--bs-gutter-x) !important;
+    padding-right: 0 !important;
+  }
+  
+  /* Inversement pour le sidebar dans l'admin */
+  #sidebar {
+    left: auto;
+    right: 0;
+  }
+  
+  #content {
+    margin-left: 0;
+    margin-right: 250px;
+  }
+  
+  #content.active {
+    margin-right: 0;
+  }
+  
+  /* Pour les composants de tableau et grilles */
+  .dropdown-menu {
+    right: 0;
+    left: auto;
+  }
+  
+  .modal-header .btn-close {
+    margin: -0.5rem auto -0.5rem -0.5rem;
+  }
+}
+
+/* Styles spécifiques pour LTR */
+html[dir="ltr"] {
+  direction: ltr;
+  text-align: left;
+  
+  #sidebar {
+    left: 0;
+    right: auto;
+  }
+  
+  #content {
+    margin-left: 250px;
+    margin-right: 0;
+  }
+  
+  #content.active {
+    margin-left: 0;
+  }
+}
+
+/* Classes d'aide générales */
+.rtl {
+  direction: rtl;
+  text-align: right;
+}
+
+.ltr {
+  direction: ltr;
+  text-align: left;
+}

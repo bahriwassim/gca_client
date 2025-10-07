@@ -1,0 +1,133 @@
+<section class="bg-02-a">
+  <div>
+    <div class="row">
+      <div class="col-12">
+        <div class="_head_01">
+          <h2>{{ 'AUTH.SIGN_UP' | translate }}</h2>
+          <p>{{ 'GENERAL.HOME' | translate }} <i class="fas fa-angle-right"></i><span>{{ 'AUTH.SIGN_UP' | translate }}</span></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bg-02-b">
+  <div class="container">
+    <div class="form-container">
+   
+      <form *ngIf="!activeAccount" [formGroup]="form" (ngSubmit)="onSubmit()">
+          
+        <div class="input-group">
+          <label>{{ 'REGISTER.FIRST_NAME' | translate }}</label>
+          <input type="text" formControlName="name" class="form-control" [ngClass]="{ 'is-invalid': submitted && f['name'].errors }" />
+          <div *ngIf="submitted && f['name'].errors" class="invalid-feedback">
+            <div *ngIf="f['name'].errors['required']">{{ 'ERRORS.REQUIRED' | translate }}</div>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label>{{ 'REGISTER.LAST_NAME' | translate }}</label>
+          <input type="text" formControlName="lastName" class="form-control" [ngClass]="{ 'is-invalid': submitted && f['lastName'].errors }" />
+          <div *ngIf="submitted && f['lastName'].errors" class="invalid-feedback">
+            <div *ngIf="f['lastName'].errors['required']">{{ 'ERRORS.REQUIRED' | translate }}</div>
+            <div *ngIf="f['lastName'].errors['minlength']">{{ 'REGISTER.LAST_NAME_MIN_LENGTH' | translate }}</div>
+            <div *ngIf="f['lastName'].errors['maxlength']">{{ 'REGISTER.LAST_NAME_MAX_LENGTH' | translate }}</div>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label>{{ 'AUTH.EMAIL' | translate }}</label>
+          <input type="text" formControlName="email" class="form-control" [ngClass]="{ 'is-invalid': submitted && f['email'].errors }" />
+          <div *ngIf="submitted && f['email'].errors" class="invalid-feedback">
+            <div *ngIf="f['email'].errors['required']">{{ 'ERRORS.REQUIRED' | translate }}</div>
+            <div *ngIf="f['email'].errors['email']">{{ 'ERRORS.INVALID_EMAIL' | translate }}</div>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label>{{ 'AUTH.PASSWORD' | translate }}</label>
+          <input type="password" formControlName="password" class="form-control" [ngClass]="{ 'is-invalid': submitted && f['password'].errors }" />
+          <div *ngIf="submitted && f['password'].errors" class="invalid-feedback">
+            <div *ngIf="f['password'].errors['required']">{{ 'ERRORS.REQUIRED' | translate }}</div>
+            <div *ngIf="f['password'].errors['minlength']">{{ 'ERRORS.PASSWORD_MIN_LENGTH' | translate }}</div>
+            <div *ngIf="f['password'].errors['maxlength']">{{ 'REGISTER.PASSWORD_MAX_LENGTH' | translate }}</div>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label>{{ 'AUTH.CONFIRM_PASSWORD' | translate }}</label>
+          <input type="password" formControlName="confirmPassword" class="form-control" [ngClass]="{ 'is-invalid': submitted && f['confirmPassword'].errors }" />
+          <div *ngIf="submitted && f['confirmPassword'].errors" class="invalid-feedback">
+            <div *ngIf="f['confirmPassword'].errors['required']">{{ 'ERRORS.REQUIRED' | translate }}</div>
+            <div *ngIf="f['confirmPassword'].errors['matching']">{{ 'ERRORS.PASSWORD_MISMATCH' | translate }}</div>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label>{{ 'REGISTER.PHONE' | translate }}</label>
+          <input type="text" formControlName="telephone" class="form-control" [ngClass]="{ 'is-invalid': submitted && f['telephone'].errors }" />
+          <div *ngIf="submitted && f['telephone'].errors" class="invalid-feedback">
+            <div *ngIf="f['telephone'].errors['required']">{{ 'ERRORS.REQUIRED' | translate }}</div>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label>{{ 'REGISTER.DATE_OF_BIRTH' | translate }}</label>
+          <input type="date" formControlName="dateOfBirth" class="form-control" [ngClass]="{ 'is-invalid': submitted && f['dateOfBirth'].errors }" />
+          <div *ngIf="submitted && f['dateOfBirth'].errors" class="invalid-feedback">
+            <div *ngIf="f['dateOfBirth'].errors['required']">{{ 'ERRORS.REQUIRED' | translate }}</div>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label>{{ 'REGISTER.CIN' | translate }}</label>
+          <input type="text" formControlName="cin" class="form-control" [ngClass]="{ 'is-invalid': submitted && f['cin'].errors }" />
+          <div *ngIf="submitted && f['cin'].errors" class="invalid-feedback">
+            <div *ngIf="f['cin'].errors['required']">{{ 'ERRORS.REQUIRED' | translate }}</div>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label for="photo">{{ 'REGISTER.UPLOAD_PHOTO' | translate }}</label>
+          <input type="file" id="photo" (change)="onFileChange($event)" class="form-control" />
+          <div *ngIf="submitted && photoError" class="invalid-feedback">
+            <div>{{ 'REGISTER.PHOTO_REQUIRED' | translate }}</div>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label>{{ 'REGISTER.ADDRESS' | translate }}</label>
+          <input type="text" formControlName="address" class="form-control" [ngClass]="{ 'is-invalid': submitted && f['address'].errors }" />
+          <div *ngIf="submitted && f['address'].errors" class="invalid-feedback">
+            <div *ngIf="f['address'].errors['required']">{{ 'ERRORS.REQUIRED' | translate }}</div>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <button type="submit" class="sign-in">{{ 'AUTH.SIGN_UP' | translate }}</button>
+        </div>
+
+        <div class="line mt-5 mb-5"></div>
+
+        <p class="sign-up">{{ 'REGISTER.ALREADY_HAVE_ACCOUNT' | translate }}
+          <a routerLink='/authAdmin/adminstratorLogin'>{{ 'AUTH.SIGN_IN' | translate }}</a>
+        </p>
+      </form>
+
+      <form *ngIf="activeAccount" [formGroup]="activeForm" (ngSubmit)="active()">
+        <div class="input-group">
+          <label>{{ 'REGISTER.ACTIVATION_CODE' | translate }}</label>
+          <input type="text" formControlName="activeNumber" class="form-control" [ngClass]="{ 'is-invalid': submitted && fa['activeNumber'].errors }" />
+          <div *ngIf="submitted && fa['activeNumber'].errors" class="invalid-feedback">
+            <div *ngIf="fa['activeNumber'].errors['required']">{{ 'ERRORS.REQUIRED' | translate }}</div>
+            <div *ngIf="fa['activeNumber'].errors['minLength']">{{ 'REGISTER.MIN_ACTIVATION_CODE' | translate }}</div>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <button type="submit" class="sign-in">{{ 'REGISTER.ACTIVATE' | translate }}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>

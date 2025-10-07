@@ -1,0 +1,94 @@
+<div id="wrapper" class="d-flex">
+    <nav id="sidebar" [ngClass]="{'active': isCollapsed}" style="background-color: #232c38;">
+        <div id="logo" class="text-center text-white py-3">
+            <span>Application de gestion de cabinet</span>
+        </div>
+        <ul class="list-unstyled components">
+            <li>
+                <a routerLink="/administrator/Dashboard" routerLinkActive="active">
+                    <i class="fas fa-tachometer-alt"></i> {{ 'GENERAL.DASHBOARD' | translate }}
+                </a>
+            </li>
+            <li>
+                <a routerLink="/administrator/calendar" routerLinkActive="active">
+                    <i class="fas fa-calendar-alt"></i> {{ 'ADMIN.AVAILABILITY_MANAGEMENT' | translate }}
+                </a>
+            </li>
+            <li>
+                <a routerLink="/administrator/folder" routerLinkActive="active">
+                    <i class="fas fa-folder"></i> {{ 'ADMIN.FOLDER_MANAGEMENT' | translate }}
+                </a>
+            </li>
+            <li>
+                <a routerLink="/administrator/affaires" routerLinkActive="active">
+                    <i class="fas fa-briefcase"></i> {{ 'ADMIN.CASE_MANAGEMENT' | translate }}
+                </a>
+            </li>
+            <li>
+                <a routerLink="/administrator/poces" routerLinkActive="active">
+                    <i class="fas fa-file-invoice-dollar"></i> {{ 'ADMIN.PROCESS_MANAGEMENT' | translate }}
+                </a>
+            </li>
+            <li>
+                <a routerLink="signal" routerLinkActive="active">
+                    <i class="fas fa-file-invoice-dollar"></i> {{ 'ADMIN.DEADLINE_MANAGEMENT' | translate }}
+                </a>
+            </li>
+            <li>
+                <a routerLink="/administrator/rdv" routerLinkActive="active">
+                    <i class="fas fa-calendar-check"></i> {{ 'ADMIN.APPOINTMENT_MANAGEMENT' | translate }}
+                </a>
+            </li>
+       
+            <li>
+                <a routerLink="/administrator/intervenants" routerLinkActive="active">
+                    <i class="fas fa-users"></i> {{ 'ADMIN.INTERVENORS_MANAGEMENT' | translate }}
+                </a>
+            </li>
+            <li>
+                <a routerLink="/administrator/honoraire" routerLinkActive="active">
+                    <i class="fas fa-coins"></i> {{ 'ADMIN.FEES_MANAGEMENT' | translate }}
+                </a>
+            </li>
+            <li>
+                <a routerLink="/administrator/caisse" routerLinkActive="active">
+                    <i class="fas fa-wallet"></i> {{ 'ADMIN.EXPENSES_MANAGEMENT' | translate }}
+                </a>
+            </li>
+            <li>
+                <a routerLink="/administrator/cabinet" routerLinkActive="active">
+                    <i class="fas fa-briefcase-medical"></i> {{ 'ADMIN.CABINET_MANAGEMENT' | translate }}
+                </a>
+            </li>
+            <li>
+                <a routerLink="/administrator/users" routerLinkActive="active">
+                    <i class="fas fa-users-cog"></i> {{ 'ADMIN.USERS_MANAGEMENT' | translate }}
+                </a>
+            </li>
+
+            <li>
+                <a routerLink="/administrator/filemanager" routerLinkActive="active">
+                    <i class="fas fa-users-cog"></i> {{ 'ADMIN.FILE_MANAGEMENT' | translate }}
+                </a>
+            </li>
+
+        </ul>
+    </nav>
+    <div id="content" [ngClass]="{'active': isCollapsed}">
+        <div class="top-header d-flex justify-content-between align-items-center">
+          
+            <div class="d-flex align-items-center">
+                <app-language-selector class="mr-3"></app-language-selector>
+                <i class="fas fa-user mx-2"></i>
+                <i class="fas fa-comments mx-2"></i>
+                <i (click)="logout()" class="fas fa-sign-out-alt mx-2"></i>
+            </div>
+        </div>
+        <div class="main-content">
+            <router-outlet></router-outlet>
+        </div>
+    </div>
+</div>
+
+  
+ 

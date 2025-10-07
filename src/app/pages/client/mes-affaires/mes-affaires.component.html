@@ -1,0 +1,138 @@
+<main role="main" class="col-md-9 ml-sm-auto col-lg-10 my-3">
+    <div class="projects mb-4">
+      <div class="projects-inner">
+        <header class="projects-header">
+          <div class="title">{{ 'ADMIN.MES_AFFAIRES' | translate }}</div>
+          <div class="count">| {{ affaires.length }}</div>
+          <i class="zmdi zmdi-download"></i>
+        </header>
+        <table class="projects-table">
+          <thead>
+            <tr>
+                <th>{{ 'AFFAIRES.AFFAIRE' | translate }}</th>
+                <th>{{ 'AFFAIRES.HEARINGS' | translate }}</th>
+                <th>{{ 'ADMIN.INTERVENORS_MANAGEMENT' | translate }}</th>
+                <th>{{ 'AFFAIRES.OPPOSITE' | translate }}</th>
+                <th>{{ 'GENERAL.FILE' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of affaires">
+              <td>
+                <p>{{ 'AFFAIRES.AFFAIRE' | translate }} #: {{ item.numeroAffaire }}</p>
+                <p>{{ 'AFFAIRES.NATURE' | translate }}: {{ item.natureAffaire }}</p>
+              </td>
+              <td>
+                <button *ngIf="item.audiances.length > 0; else temp" class="btn btn-info btn-sm" (click)="openModal(audianceModal, item)">
+                  <i class="bi bi-calendar"></i> {{ 'AFFAIRES.VIEW_HEARINGS' | translate }}
+                </button>
+                <ng-template #temp>
+                    <p class="text-danger">{{ 'AFFAIRES.NO_HEARINGS' | translate }}</p>
+                </ng-template>
+              </td>
+              <td class="member">
+                <figure><img src="https://cdn-icons-png.flaticon.com/512/2897/2897763.png" alt="Membre de l'équipe" /></figure>
+                <div class="member-info">
+                    <p>{{ 'ADMIN.INTERVENORS_MANAGEMENT' | translate }}</p>
+                    <ng-container *ngIf="item.inventaire.length > 0; else noInventaire">
+                      <p *ngFor="let inv of item.inventaire"><span style="cursor: pointer;" (click)="detailIntervenant(inventaireModal,inv)" >{{inv.full_name}}</span></p>
+                    </ng-container>
+                    <ng-template #noInventaire>
+                      <p class="text-danger">{{ 'GENERAL.NOT_AVAILABLE' | translate }}</p>
+                    </ng-template>
+                  </div>
+              </td>
+              <td>
+                <p>{{ item.opposite }}</p>
+              </td>
+              <td>
+                <button *ngIf="item.file"  class="btn btn-primary btn-sm" (click)="openPDF(item.file)">
+                  <i class="bi bi-file-pdf"></i> {{ 'GENERAL.VIEW_FILE' | translate }}
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+  
+  <ng-template #audianceModal let-modal>
+    <div class="modal-header" style="background-color: #313e4f; color: white;">
+        <h4 class="modal-title">{{ 'HEARINGS.DETAILS' | translate }}</h4>
+        <button type="button" class="btn-close" [attr.aria-label]="'GENERAL.CLOSE' | translate" (click)="modal.dismiss('Cross click')"></button>
+    </div>
+    <div class="modal-body">
+        <div class="details-container">
+            <div class="container mt-4">
+                 <table class="table table-bordered table-striped">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>#</th>
+                            <th>{{ 'HEARINGS.HEARING_NUMBER' | translate }}</th>
+                             <th>{{ 'GENERAL.DESCRIPTION' | translate }}</th>
+                            <th>{{ 'GENERAL.DOCUMENTS' | translate }}</th>
+                         </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let audiance of selectedAudiance; let i = index">
+                            <td>{{ i + 1 }}</td>
+                            <td>{{ audiance.numero }}</td>
+                             <td>{{ audiance.description }}</td>
+                            <td>
+                                <ul (click)="downloadFile(audiance.files)">
+                                    <li  *ngFor="let file of audiance.files">
+                                        <a [href]="file" target="_blank">{{ file.split('/').pop() }}</a>
+                                    </li>
+                                </ul>
+                            </td>
+ 
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="modal.close('Close click')">{{ 'GENERAL.CLOSE' | translate }}</button>
+    </div>
+</ng-template>
+
+  
+  
+  <ng-template #inventaireModal let-modal>
+    <div class="modal-header">
+      <h4 class="modal-title">{{ 'ADMIN.INTERVENORS_MANAGEMENT' | translate }}</h4>
+      <button type="button" class="btn-close" [attr.aria-label]="'GENERAL.CLOSE' | translate" (click)="modal.dismiss('Cross click')"></button>
+    </div>
+    <div class="modal-body">
+      <div class="d-flex align-items-center mb-3">
+        <img src="https://cdn-icons-png.flaticon.com/512/2897/2897763.png" alt="Inventaire Image" class="rounded-circle" width="50">
+        <h5 class="ms-3">{{ selectedInventaire.full_name }}</h5>
+      </div>
+      <ul class="list-group">
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          <span><i class="bi bi-person"></i> {{ 'GENERAL.NAME' | translate }}</span>
+          <span>{{ selectedInventaire.full_name }}</span>
+        </li>
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          <span> <i class="bi bi-person-badge"></i>
+             {{ 'GENERAL.TYPE' | translate }} </span>
+          <span>{{ selectedInventaire.typeInventaire }}</span>
+        </li>
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          <span><i class="bi bi-telephone"></i> {{ 'GENERAL.PHONE' | translate }}</span>
+          <span>{{ selectedInventaire.phone1 }}</span>
+        </li>
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          <span><i class="bi bi-building"></i> {{ 'GENERAL.ADDRESS' | translate }}</span>
+          <span>{{ selectedInventaire.adresse }}</span>
+        </li>
+        <!-- Add more details as needed -->
+      </ul>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" (click)="modal.close('Close click')">{{ 'GENERAL.CLOSE' | translate }}</button>
+    </div>
+  </ng-template>
+  

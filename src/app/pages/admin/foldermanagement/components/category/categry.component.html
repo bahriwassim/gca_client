@@ -1,0 +1,35 @@
+<div class="client-card">
+  <div class="client-header">
+    <img [src]="selectedClient?.userProfile" alt="Client Profile Picture" class="client-profile">
+    <div class="client-info">
+      <h2>{{ selectedClient?.username }} {{ selectedClient?.lastname }}</h2>
+      <p>{{ 'FOLDER_MANAGEMENT.CATEGORY.EMAIL' | translate }}: {{ selectedClient?.email }}</p>
+      <p>{{ 'FOLDER_MANAGEMENT.CATEGORY.PHONE' | translate }}: {{ selectedClient?.telephone1 }}</p>
+      <p>{{ 'FOLDER_MANAGEMENT.CATEGORY.DATE_OF_BIRTH' | translate }}: {{ selectedClient?.dateOfBirth | date: 'longDate' }}</p>
+      <p>{{ 'FOLDER_MANAGEMENT.CATEGORY.ADDRESS' | translate }}: {{ selectedClient?.address }}</p>
+    </div>
+  </div>
+
+  <div class="folder-container">
+    <div class="folder" (click)="selectFolder('affaires')">
+      <img src="assets/affaire.png" alt="Affaires Folder">
+      <p>{{ 'FOLDER_MANAGEMENT.CATEGORY.AFFAIRES' | translate }}</p>
+    </div>
+
+     <div class="folder" (click)="selectFolder('procesCheques')">
+      <img src="assets/cheque.png" alt="Procés Cheques Folder">
+      <p>{{ 'FOLDER_MANAGEMENT.CATEGORY.PROCES_CHEQUES' | translate }}</p>
+    </div>
+  </div>
+
+  <div *ngIf="selectedFolder" class="folder-content">
+ 
+     <div *ngIf="selectedFolder ==='affaires'">
+      <app-affaires [selectedFolder]="Folder" [affaires]="selectedAffaires"></app-affaires> 
+     </div>
+     <div *ngIf="selectedFolder !=='affaires'">
+      <app-proces [selectedFolder]="Folder"></app-proces>
+     </div>
+     <button (click)="deselectFolder()">{{ 'FOLDER_MANAGEMENT.CATEGORY.CLOSE' | translate }}</button>
+  </div>
+</div>

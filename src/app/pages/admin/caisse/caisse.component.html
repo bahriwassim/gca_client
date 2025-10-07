@@ -1,0 +1,236 @@
+<main role="main" class="container-fluid mt-4">
+ 
+  <div class="header">
+    <span class="text-white">{{ 'CAISSE.TITLE' | translate }}</span>
+    <div >
+     </div>
+</div>
+
+  <div class="mt-5">
+    <!-- Section des statistiques -->
+    <div class="stats-section mb-4">
+      <h3 class="mb-3">{{ 'CAISSE.STATISTICS.TITLE' | translate }}</h3>
+      <div class="stats-grid">
+        <!-- Recette du jour -->
+        <div class="stat-card p-3 rounded shadow">
+          <h4 class="text-center">{{ 'CAISSE.STATISTICS.TODAY_RECEIPTS' | translate }}</h4>
+          <div class="stat-value">{{ todayReceipts | currency:'TND' }}</div>
+        </div>
+
+        <!-- Statistiques quotidiennes -->
+        <div class="stat-card p-3 rounded shadow">
+          <h4 class="text-center">{{ 'CAISSE.STATISTICS.DAILY' | translate }}</h4>
+          <div class="stat-details">
+            <div class="stat-item">
+              <span>{{ 'CAISSE.STATISTICS.RECEIPTS' | translate }}:</span>
+              <span class="receipts-value">{{ dailyStats.receipts | currency:'TND' }}</span>
+            </div>
+            <div class="stat-item">
+              <span>{{ 'CAISSE.STATISTICS.EXPENSES' | translate }}:</span>
+              <span class="expenses-value">{{ dailyStats.expenses | currency:'TND' }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Statistiques hebdomadaires -->
+        <div class="stat-card p-3 rounded shadow">
+          <h4 class="text-center">{{ 'CAISSE.STATISTICS.WEEKLY' | translate }}</h4>
+          <div class="stat-details">
+            <div class="stat-item">
+              <span>{{ 'CAISSE.STATISTICS.RECEIPTS' | translate }}:</span>
+              <span class="receipts-value">{{ weeklyStats.receipts | currency:'TND' }}</span>
+            </div>
+            <div class="stat-item">
+              <span>{{ 'CAISSE.STATISTICS.EXPENSES' | translate }}:</span>
+              <span class="expenses-value">{{ weeklyStats.expenses | currency:'TND' }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Statistiques mensuelles -->
+        <div class="stat-card p-3 rounded shadow">
+          <h4 class="text-center">{{ 'CAISSE.STATISTICS.MONTHLY' | translate }}</h4>
+          <div class="stat-details">
+            <div class="stat-item">
+              <span>{{ 'CAISSE.STATISTICS.RECEIPTS' | translate }}:</span>
+              <span class="receipts-value">{{ monthlyStats.receipts | currency:'TND' }}</span>
+            </div>
+            <div class="stat-item">
+              <span>{{ 'CAISSE.STATISTICS.EXPENSES' | translate }}:</span>
+              <span class="expenses-value">{{ monthlyStats.expenses | currency:'TND' }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section des recettes -->
+    <div class="section-title">
+      <h3 class="mb-3">{{ 'CAISSE.RECEIPTS' | translate }}</h3>
+    </div>
+    
+    <div class="grid mb-4">
+      <div class="total-card receipts-card p-3 rounded shadow">
+        <h3 class="text-center">{{ 'CAISSE.STATISTICS.TOTAL' | translate }}</h3>
+        <span class="total-value">{{ totalReceipts | currency:'TND' }}</span>
+      </div>
+      <form [formGroup]="receiptForm" (ngSubmit)="addReceipt()" class="resource-form">
+        <div class="form-group">
+          <label for="montantRecette">{{ 'CAISSE.AMOUNT' | translate }}:</label>
+          <input type="number" id="montantRecette" formControlName="montant" class="form-control" required />
+          <div *ngIf="receiptForm.get('montant')?.invalid && (receiptForm.get('montant')?.touched || receiptForm.get('montant')?.dirty)">
+            <small class="text-danger">{{ 'ERRORS.REQUIRED' | translate }}</small>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="descriptionRecette">{{ 'CAISSE.DESCRIPTION' | translate }}:</label>
+          <input type="text" id="descriptionRecette" formControlName="description" class="form-control" required />
+          <div *ngIf="receiptForm.get('description')?.invalid && (receiptForm.get('description')?.touched || receiptForm.get('description')?.dirty)">
+            <small class="text-danger">{{ 'ERRORS.REQUIRED' | translate }}</small>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="dateRecette">{{ 'GENERAL.DATE' | translate }}:</label>
+          <input type="date" id="dateRecette" formControlName="Date" class="form-control" required />
+          <div *ngIf="receiptForm.get('Date')?.invalid && (receiptForm.get('Date')?.touched || receiptForm.get('Date')?.dirty)">
+            <small class="text-danger">{{ 'ERRORS.REQUIRED' | translate }}</small>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-success" [disabled]="receiptForm.invalid">{{ 'GENERAL.SAVE' | translate }}</button>
+      </form>
+    </div>
+
+    <div class="resources-list mb-5">
+      <h4 class="mb-3">{{ 'CAISSE.RECEIPTS' | translate }}</h4>
+      <ul class="list-group">
+        <li *ngFor="let receipt of receipts" class="list-group-item d-flex justify-content-between align-items-center">
+          <span class="resource-date">{{ receipt.Date | date:'dd/MM/yyyy' }}</span>
+          <span class="resource-description flex-grow-1 mx-2">{{ receipt.description }}</span>
+          <span class="resource-montant receipts-value">{{ receipt.montant | currency:'TND' }}</span>
+          <div>
+            <button (click)="editReceiptItem(receipt)" class="btn btn-link text-warning" title="{{ 'GENERAL.EDIT' | translate }}">
+              <i class="bi bi-pencil-fill"></i>
+            </button>
+            <button (click)="deleteReceipt(receipt)" class="btn btn-link text-danger" title="{{ 'GENERAL.DELETE' | translate }}">
+              <i class="bi bi-trash-fill"></i>
+            </button>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Section des dépenses -->
+    <div class="section-title">
+      <h3 class="mb-3">{{ 'CAISSE.EXPENSES' | translate }}</h3>
+    </div>
+    
+    <div class="grid mb-4">
+      <div class="total-card p-3 rounded shadow">
+        <h3 class="text-center">{{ 'CAISSE.STATISTICS.TOTAL' | translate }}</h3>
+        <span *ngIf="!isEditing" (click)="isEditing = true" class="total-value">{{ total | currency:'TND' }}</span>
+        <div *ngIf="isEditing" class="d-flex justify-content-center">
+          <input type="number" [(ngModel)]="total" (ngModelChange)="updateTotal()" class="form-control me-2" />
+          <button (click)="edit()" class="btn btn-primary">OK</button>
+        </div>
+        <span *ngIf="!isEditing" class="edit-icon" (click)="isEditing = true">✏️</span>
+      </div>
+      <form [formGroup]="resourceForm" (ngSubmit)="addResource()" class="resource-form">
+        <div class="form-group">
+          <label for="montant">{{ 'CAISSE.AMOUNT' | translate }}:</label>
+          <input type="number" id="montant" formControlName="montant" class="form-control" required />
+          <div *ngIf="resourceForm.get('montant')?.invalid && (resourceForm.get('montant')?.touched || resourceForm.get('montant')?.dirty)">
+            <small class="text-danger">{{ 'ERRORS.REQUIRED' | translate }}</small>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="description">{{ 'CAISSE.DESCRIPTION' | translate }}:</label>
+          <input type="text" id="description" formControlName="description" class="form-control" required />
+          <div *ngIf="resourceForm.get('description')?.invalid && (resourceForm.get('description')?.touched || resourceForm.get('description')?.dirty)">
+            <small class="text-danger">{{ 'ERRORS.REQUIRED' | translate }}</small>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="date">{{ 'GENERAL.DATE' | translate }}:</label>
+          <input type="date" id="date" formControlName="Date" class="form-control" required />
+          <div *ngIf="resourceForm.get('Date')?.invalid && (resourceForm.get('Date')?.touched || resourceForm.get('Date')?.dirty)">
+            <small class="text-danger">{{ 'ERRORS.REQUIRED' | translate }}</small>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-success" [disabled]="resourceForm.invalid">{{ 'GENERAL.SAVE' | translate }}</button>
+      </form>
+    </div>
+
+    <div class="resources-list">
+      <h4 class="mb-3">{{ 'CAISSE.EXPENSES' | translate }}</h4>
+      <ul class="list-group">
+        <li *ngFor="let resource of resources" class="list-group-item d-flex justify-content-between align-items-center">
+          <span class="resource-date">{{ resource.Date | date:'dd/MM/yyyy' }}</span>
+          <span class="resource-description flex-grow-1 mx-2">{{ resource.description }}</span>
+          <span class="resource-montant expenses-value">{{ resource.montant | currency:'TND' }}</span>
+          <div>
+            <button (click)="editResource(resource)" class="btn btn-link text-warning" title="{{ 'GENERAL.EDIT' | translate }}">
+              <i class="bi bi-pencil-fill"></i>
+            </button>
+            <button (click)="deleteResource(resource)" class="btn btn-link text-danger" title="{{ 'GENERAL.DELETE' | translate }}">
+              <i class="bi bi-trash-fill"></i>
+            </button>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </div>
+</main>
+
+<!-- Modal d'édition pour les dépenses -->
+<ng-template #editModal let-modal>
+  <div class="modal-header">
+    <h5 class="modal-title">{{ 'CAISSE.EDIT' | translate }}</h5>
+    <button type="button" class="close" aria-label="Close" (click)="modal.dismiss('Cross click')">
+      <span aria-hidden="true">&times;</span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <form [formGroup]="resourceForm" (ngSubmit)="updateResource()">
+      <div class="form-group">
+        <label for="montant">{{ 'CAISSE.AMOUNT' | translate }}:</label>
+        <input type="number" id="montant" formControlName="montant" class="form-control" required />
+      </div>
+      <div class="form-group">
+        <label for="description">{{ 'CAISSE.DESCRIPTION' | translate }}:</label>
+        <input type="text" id="description" formControlName="description" class="form-control" required />
+      </div>
+      <div class="form-group">
+        <label for="date">{{ 'GENERAL.DATE' | translate }}:</label>
+        <input type="date" id="date" formControlName="Date" class="form-control" required />
+      </div>
+      <button type="submit" class="btn btn-primary" [disabled]="resourceForm.invalid">{{ 'GENERAL.SAVE' | translate }}</button>
+    </form>
+  </div>
+</ng-template>
+
+<!-- Modal d'édition pour les recettes -->
+<ng-template #editReceiptModal let-modal>
+  <div class="modal-header">
+    <h5 class="modal-title">{{ 'ADMIN.RECEIPTS.EDIT' | translate }}</h5>
+    <button type="button" class="close" aria-label="Close" (click)="modal.dismiss('Cross click')">
+      <span aria-hidden="true">&times;</span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <form [formGroup]="receiptForm" (ngSubmit)="updateReceiptItem()">
+      <div class="form-group">
+        <label for="montantReceiptEdit">{{ 'ADMIN.RECEIPTS.AMOUNT' | translate }}:</label>
+        <input type="number" id="montantReceiptEdit" formControlName="montant" class="form-control" required />
+      </div>
+      <div class="form-group">
+        <label for="descriptionReceiptEdit">{{ 'ADMIN.RECEIPTS.DESCRIPTION' | translate }}:</label>
+        <input type="text" id="descriptionReceiptEdit" formControlName="description" class="form-control" required />
+      </div>
+      <div class="form-group">
+        <label for="dateReceiptEdit">{{ 'GENERAL.DATE' | translate }}:</label>
+        <input type="date" id="dateReceiptEdit" formControlName="Date" class="form-control" required />
+      </div>
+      <button type="submit" class="btn btn-primary" [disabled]="receiptForm.invalid">{{ 'GENERAL.SAVE' | translate }}</button>
+    </form>
+  </div>
+</ng-template>

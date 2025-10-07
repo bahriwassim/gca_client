@@ -1,0 +1,137 @@
+<div role="main" class="container-fluid mt-4">
+
+ 
+    <div class="head d-flex justify-content-between align-items-center">
+      <div class="title">
+        {{ 'FOLDER_MANAGEMENT.TITLE' | translate }}
+        <span *ngIf="selectedFolder"> - {{selectedFolder.client.username}}</span>
+      </div>
+      <div *ngIf="selectedFolder ; else addNewFolder">
+        <span class="back" (click)="goBack()">
+          <i class="bi bi-arrow-left"></i> {{ 'FOLDER_MANAGEMENT.BACK' | translate }}
+        </span>
+      </div>
+      <ng-template #addNewFolder>
+        <div class="add-folder-icon" (click)="openFolderModal()">
+          <i class="bi bi-plus"></i>
+        </div>
+      </ng-template>
+  
+    </div>
+  
+    <div id="folderContainer">
+      <div class="folder-container mt-4" *ngIf="!selectedFolder">
+        <div class="folder" *ngFor="let item of dossiers; trackBy: trackByFn" (click)="openFolder(item)">
+          <div class="folder-content">
+            <input type="checkbox" class="folder-checkbox" [(ngModel)]="item.selected">
+  
+            <div class="folder-icon">
+              <img [src]="item.client.userProfile" alt="" class="user-picture-overlay">
+            </div>
+  
+            <div class="folder-actions">
+              <i class="bi bi-check-circle execute-icon" [ngClass]="{'isActive': item.isExecuted}"
+                (click)="executeAction(item._id,item.isExecuted); stopPropagation($event)" data-bs-toggle="tooltip"
+                data-bs-placement="top" [title]="'FOLDER_MANAGEMENT.EXECUTE_ACTION' | translate">
+              </i>
+              <i class="bi bi-x-circle rectify-icon" [ngClass]="{'isReactive': item.isRectified}"
+                (click)="rectifyAction(item._id,item.isRectified); stopPropagation($event)" data-bs-toggle="tooltip"
+                data-bs-placement="top" [title]="'FOLDER_MANAGEMENT.RECTIFY_ACTION' | translate">
+              </i>
+              <i class="bi bi-arrow-right transfer-icon" 
+                (click)="sendAction(item._id); stopPropagation($event)" data-bs-toggle="tooltip"
+                data-bs-placement="top" [title]="'FOLDER_MANAGEMENT.TRANSFER_FOLDER' | translate">
+              </i>
+            </div>
+          </div>
+          <div class="folder-name">
+            {{ item.client.username }} {{ item.client.lastname }}
+          </div>
+        </div>
+      </div>
+  
+      <div *ngIf="selectedFolder" class="crud-offer">
+        <div class="mt-4">
+          <app-category [selectedClient]="selectedClient" [Folder]="selectedFolder" [selectedAffaires]="affaires"
+            (folderSelected)="onFolderSelected($event)"></app-category>
+        </div>
+  
+      </div>
+      @if(selectedFolderName === 'affaires'){
+      }@else if (selectedFolderName === 'procesCheques') {}
+  
+    </div>
+  </div>
+  
+  
+  
+  
+  <div class="modal fade" id="addFolderModal" tabindex="-1" aria-labelledby="addFolderModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="addFolderModalLabel">{{ 'FOLDER_MANAGEMENT.ADD_FOLDER' | translate }}</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <form [formGroup]="folderForm" (ngSubmit)="addNewFolderAction()">
+            <div class="form-group">
+              <label for="titleFolder">{{ 'FOLDER_MANAGEMENT.FOLDER_NAME' | translate }}</label>
+              <input type="text" class="form-control" id="titleFolder" formControlName="titleFolder">
+              <div *ngIf="folderForm.get('titleFolder')?.invalid && folderForm.get('titleFolder')?.touched"
+                class="text-danger">
+                {{ 'FOLDER_MANAGEMENT.REQUIRED_FIELD' | translate }}
+              </div>
+            </div>
+  
+            <div class="form-group">
+              <label for="numberFolder">{{ 'FOLDER_MANAGEMENT.FOLDER_NUMBER' | translate }}</label>
+              <input type="text" class="form-control" id="numberFolder" formControlName="numberFolder">
+              <div *ngIf="folderForm.get('numberFolder')?.invalid && folderForm.get('numberFolder')?.touched"
+                class="text-danger">
+                {{ 'FOLDER_MANAGEMENT.REQUIRED_FIELD' | translate }}
+              </div>
+            </div>
+  
+            <div class="form-group">
+              <label for="client">{{ 'FOLDER_MANAGEMENT.SELECT_CLIENT' | translate }}</label>
+              <select class="form-control" id="client" formControlName="client">
+                <option *ngFor="let item of clients" [value]="item._id">{{item.lastname}} {{item.username}}</option>
+              </select>
+              <div *ngIf="folderForm.get('client')?.invalid && folderForm.get('client')?.touched" class="text-danger">
+                {{ 'FOLDER_MANAGEMENT.REQUIRED_FIELD' | translate }}
+              </div>
+            </div>
+  
+            <button type="submit" class="btn btn-primary mr-2" [disabled]="folderForm.invalid">{{ 'FOLDER_MANAGEMENT.SAVE' | translate }}</button>
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ 'FOLDER_MANAGEMENT.CANCEL' | translate }}</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  
+  <ng-template #userSelectionModal let-modal>
+    <div class="modal-header">
+      <h5 class="modal-title">{{ 'FILE_MANAGEMENT.TRANSFER_FOLDER' | translate }}</h5>
+      <button type="button" class="btn-close" (click)="modal.dismiss('Cross click')"></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group mb-3">
+        <label for="message">{{ 'FILE_MANAGEMENT.MESSAGE_OPTIONAL' | translate }}</label>
+        <textarea class="form-control" id="message" [(ngModel)]="message" rows="3" [placeholder]="'FILE_MANAGEMENT.ADD_MESSAGE' | translate"></textarea>
+      </div>
+      <div class="form-group">
+                  <label>{{ 'FILE_MANAGEMENT.SELECT_USERS_LABEL' | translate }}</label>
+        <div *ngFor="let user of users" class="user-option">
+          <input type="checkbox" [(ngModel)]="user.selected" id="user-{{user._id}}" />
+          <label for="user-{{user._id}}" class="ms-2">{{ user.username }} {{ user.lastname }} ({{ user.role }})</label>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" (click)="modal.dismiss('Close click')">{{ 'FILE_MANAGEMENT.CANCEL' | translate }}</button>
+      <button type="button" class="btn btn-primary" (click)="confirmSendAction(modal)">{{ 'FILE_MANAGEMENT.TRANSFER_BUTTON' | translate }}</button>
+    </div>
+  </ng-template>

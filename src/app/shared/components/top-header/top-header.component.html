@@ -1,0 +1,231 @@
+<section class="slider">
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <div class="slider-content-main">
+                    <ol>
+                        <li><i class="fas fa-shield-alt"></i></li>
+                    </ol>
+                    <h2>{{ 'HEADER.WELCOME' | translate }}</h2>
+                    <p>{{ 'HEADER.SERVICES' | translate }}<span>-</span>{{ 'HEADER.ABOUT' | translate }}<span>-</span>{{ 'HEADER.CONTACT' | translate }}</p>
+                    <div class="btn-01">
+                      <a (click)="open(content)">{{ 'HEADER.APPOINTMENT' | translate }}</a>
+                      <a (click)="open(contentEmail)">{{ 'HEADER.EMAIL_CONSULTATION' | translate }}</a>
+                      <a (click)="open(contentPhone)">{{ 'HEADER.PHONE_CONSULTATION' | translate }}</a>
+                      <a (click)="open(contentPhone)">{{ 'HEADER.WHATSAPP_CONSULTATION' | translate }}</a>
+                      <a (click)="open(contentContact)">{{ 'HEADER.CONTACT_US' | translate }}</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<ng-template #content let-modal>
+    <div class=" custom-modal">
+         <div class="modal-header">
+          <h4 class="modal-title" id="modal-basic-title">Prise de rendez-vous</h4>
+          <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss('Cross click')"></button>
+        </div>
+        <div class="modal-body">
+       
+          
+ 
+            <form>
+              <div   *ngIf="!currentUser?._id" class="mb-3" > 
+                <label for="firstName">Prénom:</label>
+                <input class="form-control"  type="text" id="firstName" [(ngModel)]="guest.firstName" name="firstName" required>
+              </div>
+          
+              <div    *ngIf="!currentUser?._id" class="mb-3" >
+                <label for="lastName">Nom de famille :</label>
+                <input class="form-control"  type="text" id="lastName" [(ngModel)]="guest.lastName" name="lastName" required>
+              </div>
+          
+              <div    *ngIf="!currentUser?._id" class="mb-3" >
+                <label for="email">Email:</label>
+                <input class="form-control"  type="email" id="email" [(ngModel)]="guest.email" name="email" required>
+              </div>
+              <div    *ngIf="!currentUser?._id" class="mb-3" >
+                <label for="number">Numéro de téléphone:</label>
+                <input class="form-control"  type="text" id="number" [(ngModel)]="guest.number" name="email" required>
+              </div>
+                <div class="mb-3">
+                    <label for="consultantSelect">Choisir un consultant</label>
+                    <select
+                      id="consultantSelect"
+                      class="form-control"
+                      [(ngModel)]="selectedConsultant"
+                      (change)="onConsultantChange()"
+                      name="consultant"   
+                    >
+                      <option *ngFor="let consultant of admins" [ngValue]="consultant">
+                           {{ consultant.username }} {{ consultant.lastname }}
+                      </option>
+                    </select>
+                  </div>
+
+            </form>
+
+            <div *ngIf="availabilities.length > 0" class="mb-3">
+                <label for="availabilitySelect">Disponibilité</label>
+                <select
+                  id="availabilitySelect"
+                  class="form-control"
+                  [(ngModel)]="selectedTime"
+                >
+                  <option *ngFor="let time of availabilities" [value]="time._id">
+                  {{time.date |date}}  From :  {{ time.startTime }} To {{time.endTime}}
+                  </option>
+                </select>
+              </div>
+
+                <div *ngIf="selectedTime">
+                  <label for="availabilitySelect">Time</label>
+
+                  <input   type="time"  [(ngModel)]="reservationTime" name="reservation" class="form-control" />
+              </div>
+        </div>
+        <ngb-datepicker *ngIf="availabilities.length > 0"
+        #dp
+        [displayMonths]="displayMonths"
+        [navigation]="navigation"
+        [showWeekNumbers]="showWeekNumbers"
+        [outsideDays]="outsideDays"
+        [dayTemplate]="t"
+      ></ngb-datepicker>
+      
+      <ng-template #t let-date let-focused="focused">
+        <span class="custom-day"
+              [class.focused]="focused"
+              [class.available]="isAvailable(date)"
+              [attr.title]="getTooltip(date)"
+              (click)="onDateClick(date)"
+        >
+          {{ date.day }}
+        </span>
+      </ng-template>
+ 
+        <div class="modal-footer">
+            <button type="button" class="btn btn-outline-danger"  (click)="modal.close('Save click')">Cancel</button>
+
+            <button type="button" class="btn btn-outline-secondary" (click)="submit(modal)">Save</button>
+        </div>
+     </div>
+  </ng-template>
+  
+ <!-- Modal Template for Conseil par Mail -->
+<ng-template #contentEmail let-modal>
+    <div class="custom-modal">
+      <div class="modal-header">
+        <h4 class="modal-title">Conseil par Mail</h4>
+        <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss('Cross click')"></button>
+      </div>
+      <div class="modal-body">
+        <!-- Email form logic here -->
+        <form [formGroup]="emailForm" (ngSubmit)="onSubmitEmailForm(modal)">
+          <div class="mb-3">
+            <label for="consultantSelect">Choisir un avocat</label>
+            <select
+              id="consultantSelect"
+              class="form-control"
+              formControlName="avocat"
+              (change)="onConsultantChange()"
+              name="consultant"
+            >
+              <option *ngFor="let consultant of admins" [value]="consultant._id">
+                {{ consultant.username }} {{ consultant.lastname }}
+              </option>
+            </select>
+            <div *ngIf="emailForm.get('avocat')?.invalid && emailForm.get('avocat')?.touched" class="invalid-feedback">
+                Veuillez entrer un avocat .
+              </div>
+          </div>
+          <div class="mb-3">
+            <label for="email">Votre Email</label>
+            <input
+              type="email"
+              id="email"
+              formControlName="email"
+              class="form-control"
+              [ngClass]="{'is-invalid': emailForm.get('email')?.invalid && emailForm.get('email')?.touched }"
+            />
+            <div *ngIf="emailForm.get('email')?.invalid && emailForm.get('email')?.touched" class="invalid-feedback">
+              Veuillez entrer une adresse e-mail valide.
+            </div>
+          </div>
+          <div class="mb-3">
+            <label for="message">Votre Message</label>
+            <textarea
+              id="message"
+              formControlName="message"
+              class="form-control"
+              rows="5"
+              [ngClass]="{'is-invalid': emailForm.get('message')?.invalid && emailForm.get('message')?.touched }"
+            ></textarea>
+            <div *ngIf="emailForm.get('message')?.invalid && emailForm.get('message')?.touched" class="invalid-feedback">
+              Veuillez entrer un message.
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-danger" (click)="modal.dismiss()">Cancel</button>
+            <button type="submit" class="btn btn-primary" [disabled]="emailForm.invalid">Envoyer</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </ng-template>
+  
+
+<!-- Modal Template for Conseil par Téléphone -->
+<ng-template #contentPhone let-modal>
+  <div class="custom-modal">
+      <div class="modal-header">
+          <h4 class="modal-title">Conseil par Téléphone</h4>
+          <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss('Cross click')"></button>
+      </div>
+      <div class="modal-body">
+          <!-- Phone consultation logic here -->
+          <form>
+              <div class="mb-3">
+                  <label for="phone">Votre Numéro de Téléphone</label>
+                  <input type="tel" id="phone" class="form-control"   name="phone">
+              </div>
+              <div class="mb-3">
+                  <label for="timePhoneConsult">Heure souhaitée</label>
+                  <input type="time" id="timePhoneConsult" class="form-control"  >
+              </div>
+          </form>
+      </div>
+      <div class="modal-footer">
+          <button type="button" class="btn btn-outline-danger" (click)="modal.dismiss()">Cancel</button>
+          <button type="button" class="btn btn-outline-secondary" (click)="submitPhone(modal)">Planifier</button>
+      </div>
+  </div>
+</ng-template>
+
+<!-- Modal Template for Contactez-nous Maintenant -->
+<ng-template #contentContact let-modal>
+  <div class="custom-modal">
+      <div class="modal-header">
+          <h4 class="modal-title">Contactez-nous Maintenant</h4>
+          <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss('Cross click')"></button>
+      </div>
+      <div class="modal-body">
+          <!-- General contact form -->
+          <form>
+              <div class="mb-3">
+                  <label for="contactName">Votre Nom</label>
+                  <input type="text" id="contactName" class="form-control"  name="name">
+              </div>
+              <div class="mb-3">
+                  <label for="contactMessage">Votre Message</label>
+                  <textarea id="contactMessage" class="form-control"  name="message"></textarea>
+              </div>
+          </form>
+      </div>
+      <div class="modal-footer">
+          <button type="button" class="btn btn-outline-danger" (click)="modal.dismiss()">Cancel</button>
+          <button type="button" class="btn btn-outline-secondary" (click)="submitContact(modal)">Envoyer</button>
+      </div>
+  </div>
+</ng-template>

@@ -1,0 +1,69 @@
+.notification-wrapper {
+ visibility: hidden;
+}
+
+.notification-content {
+  visibility: hidden;
+}
+
+.notification-character-wrapper {
+  visibility: hidden;
+
+}
+
+.notification-character {
+  visibility: hidden;
+
+}
+
+.notification-text-wrapper {
+  visibility: hidden;
+
+}
+
+.notification-text {
+  visibility: hidden;
+}
+
+.close-btn {
+  background: transparent;
+  border: none;
+  font-size: 20px;
+  cursor: pointer;
+  color: #313e4f;
+  transition: color 0.3s;
+}
+
+.close-btn:hover {
+  color: #ff9b00;
+}
+
+@keyframes slide-in {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes fade-out {
+  90% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+}
+
+@keyframes character-bounce {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(-10px);
+  }
+}

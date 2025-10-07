@@ -1,0 +1,74 @@
+<div id="wrapper" class="d-flex">
+    <nav id="sidebar" [ngClass]="{'active': isCollapsed}" style="background-color: #232c38;">
+        <div id="logo" class="text-center text-white py-3">
+            <span>GCA - Sous-Administrateur</span>
+        </div>
+        <ul class="list-unstyled components">
+            <li>
+                <a routerLink="/sousadministrator/Dashboard" routerLinkActive="active">
+                    <i class="fas fa-tachometer-alt"></i> {{ 'GENERAL.DASHBOARD' | translate }}
+                </a>
+            </li>
+            <li>
+                <a routerLink="/sousadministrator/calendar" routerLinkActive="active">
+                    <i class="fas fa-calendar-alt"></i> {{ 'ADMIN.AVAILABILITY_MANAGEMENT' | translate }}
+                </a>
+            </li>
+            <li>
+                <a routerLink="/sousadministrator/folder" routerLinkActive="active">
+                    <i class="fas fa-folder"></i> {{ 'ADMIN.FOLDER_MANAGEMENT' | translate }}
+                </a>
+            </li>
+            <li>
+                <a routerLink="/sousadministrator/affaires" routerLinkActive="active">
+                    <i class="fas fa-briefcase"></i> {{ 'ADMIN.CASE_MANAGEMENT' | translate }}
+                </a>
+            </li>
+            <li>
+                <a routerLink="/sousadministrator/poces" routerLinkActive="active">
+                    <i class="fas fa-file-invoice-dollar"></i> {{ 'ADMIN.PROCESS_MANAGEMENT' | translate }}
+                </a>
+            </li>
+            <li>
+                <a routerLink="/sousadministrator/signal" routerLinkActive="active">
+                    <i class="fas fa-bell"></i> {{ 'ADMIN.DEADLINE_MANAGEMENT' | translate }}
+                </a>
+            </li>
+            <li>
+                <a routerLink="/sousadministrator/rdv" routerLinkActive="active">
+                    <i class="fas fa-calendar-check"></i> {{ 'ADMIN.APPOINTMENT_MANAGEMENT' | translate }}
+                </a>
+            </li>
+            <li>
+                <a routerLink="/sousadministrator/intervenants" routerLinkActive="active">
+                    <i class="fas fa-users"></i> {{ 'ADMIN.INTERVENORS_MANAGEMENT' | translate }}
+                </a>
+            </li>
+            <!-- Fonctionnalités retirées pour les sous-admins :
+            - Gestion des honoraires
+            - Gestion des dépenses  
+            - Gestion du cabinet
+            - Gestion des utilisateurs
+            -->
+            <li>
+                <a routerLink="/sousadministrator/filemanager" routerLinkActive="active">
+                    <i class="fas fa-folder-open"></i> {{ 'ADMIN.FILE_MANAGEMENT' | translate }}
+                </a>
+            </li>
+        </ul>
+    </nav>
+    <div id="content" [ngClass]="{'active': isCollapsed}">
+        <div class="top-header d-flex justify-content-between align-items-center">
+          
+            <div class="d-flex align-items-center">
+                <app-language-selector class="mr-3"></app-language-selector>
+                <i class="fas fa-user mx-2"></i>
+                <i class="fas fa-comments mx-2"></i>
+                <i (click)="logout()" class="fas fa-sign-out-alt mx-2"></i>
+            </div>
+        </div>
+        <div class="main-content">
+            <router-outlet></router-outlet>
+        </div>
+    </div>
+</div>

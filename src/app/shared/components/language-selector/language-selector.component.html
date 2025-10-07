@@ -1,0 +1,7 @@
+<div class="language-selector">
+  <select [(ngModel)]="currentLang" (change)="changeLanguage()" class="form-select">
+    <option value="fr">{{ 'GENERAL.FRENCH' | translate }}</option>
+    <option value="ar">{{ 'GENERAL.ARABIC' | translate }}</option>
+    <option value="en">{{ 'GENERAL.ENGLISH' | translate }}</option>
+  </select>
+</div> 

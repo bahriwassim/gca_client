@@ -1,0 +1,51 @@
+<section class="bg-02-a">
+    <div>
+        <div class="row">
+            <div class="col-12">
+                <div class="_head_01">
+                    <h2>{{ 'AUTH.SIGN_IN' | translate }}</h2>
+                    <p>{{ 'GENERAL.HOME' | translate }} <i class="fas fa-angle-right"></i><span>{{ 'AUTH.SIGN_IN' | translate }}</span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="bg-02-b">
+    <div class="container">
+        <div class="form-container">
+            <form [formGroup]="loginForm" (ngSubmit)="login()" class="form">
+                <div class="input-group">
+                    <label for="email">{{ 'AUTH.EMAIL' | translate }}</label>
+                    <input type="text" id="email" formControlName="email" required>
+                     <div  *ngIf="loginForm.get('email')?.invalid && loginForm.get('email')?.touched">
+                        <small style="color: red;" *ngIf="loginForm.get('email')?.hasError('required')">{{ 'ERRORS.REQUIRED' | translate }}</small>
+                        <small style="color: red;" *ngIf="loginForm.get('email')?.hasError('email')">{{ 'ERRORS.INVALID_EMAIL' | translate }}</small>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="password">{{ 'AUTH.PASSWORD' | translate }}</label>
+                    <input type="password" id="password" formControlName="password" required>
+                     <div *ngIf="loginForm.get('password')?.invalid && loginForm.get('password')?.touched">
+                        <small style="color: red;" *ngIf="loginForm.get('password')?.hasError('required')">{{ 'ERRORS.REQUIRED' | translate }}</small>
+                        <small  style="color: red;" *ngIf="loginForm.get('password')?.hasError('minlength')">{{ 'ERRORS.PASSWORD_MIN_LENGTH' | translate }}</small>
+                    </div>
+                </div>
+
+                <div class="forgot">
+                    <a routerLink="/client/forgetPassword" routerLinkActive="router-link-active" >{{ 'AUTH.FORGOT_PASSWORD' | translate }}</a>
+                </div>
+
+                <button type="submit" class="sign-in" [disabled]="loginForm.invalid">{{ 'AUTH.SIGN_IN' | translate }}</button>
+
+         
+                <div class="line mt-5"></div>
+
+                <p class="sign-up">{{ 'LOGIN.NO_ACCOUNT' | translate }}
+                    <a routerLink="/client/register" routerLinkActive="router-link-active">{{ 'AUTH.SIGN_UP' | translate }}</a>
+                </p>
+            </form>
+        </div>
+    </div>
+</section>

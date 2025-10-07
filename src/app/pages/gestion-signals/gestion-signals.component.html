@@ -1,0 +1,40 @@
+<!-- src/app/pages/gestion-signals/gestion-signals.component.html -->
+
+<div class="signals-container">
+  <h2>{{ 'SIGNALS.TITLE' | translate }}</h2>
+  
+  <div *ngIf="isLoading" class="loading-spinner">
+    <p>{{ 'COMMON.LOADING' | translate }}</p>
+  </div>
+
+  <div *ngIf="!isLoading && signals.length === 0" class="no-signals">
+    <p>{{ 'SIGNALS.NO_SIGNALS' | translate }}</p>
+  </div>
+  
+  <div *ngFor="let sig of signals" class="signal-card" [ngClass]="{'read': sig.isRead, 'unread': !sig.isRead}">
+    <div class="signal-header">
+      <h3>{{ 'SIGNALS.TYPES.' + normalizeSignalType(sig.type) | translate }}</h3>
+      <span class="signal-date">{{ sig.dateSignal }}</span>
+    </div>
+    <div class="signal-body">
+      <p><strong>{{ 'SIGNALS.DOSSIER_NUMBER' | translate }}:</strong> {{ sig.dossierNumber }}</p>
+      <p *ngIf="sig.courtRegistrationNumber"><strong>{{ 'SIGNALS.COURT_REGISTRATION_NUMBER' | translate }}:</strong> {{ sig.courtRegistrationNumber }}</p>
+      <p *ngIf="sig.processType"><strong>{{ 'SIGNALS.PROCESS_TYPE' | translate }}:</strong> {{ sig.processType }}</p>
+      <p><strong>{{ 'SIGNALS.DAYS_REMAINING' | translate }}:</strong> {{ sig.daysRemaining }}</p>
+      <p>{{ sig.message }}</p>
+      <p><strong>{{ 'SIGNALS.STATUS.TITLE' | translate }}:</strong> 
+        <span [ngClass]="{'status-read': sig.isRead, 'status-unread': !sig.isRead}">
+          {{ sig.isRead ? ('SIGNALS.STATUS.READ' | translate) : ('SIGNALS.STATUS.UNREAD' | translate) }}
+        </span>
+      </p>
+    </div>
+    <div class="signal-actions">
+      <button class="btn-mark-read" (click)="markAsRead(sig._id)" *ngIf="!sig.isRead">
+        {{ 'SIGNALS.ACTIONS.MARK_AS_READ' | translate }}
+      </button>
+      <button class="btn-delete" (click)="deleteSignal(sig._id)">
+        {{ 'SIGNALS.ACTIONS.DELETE' | translate }}
+      </button>
+    </div>
+  </div>
+</div>

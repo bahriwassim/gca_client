@@ -1,0 +1,62 @@
+ 
+
+
+<main role="main" class="col-md-9 ml-sm-auto col-lg-10 my-3">
+  <div class="projects mb-4">
+      <div class="projects-inner">
+          <header class="projects-header">
+              <div class="title">{{ 'ADMIN.MES_HONORAIRES' | translate }}</div>
+              <div class="count">| {{ 'AFFAIRES.HONORAIRES.TOTAL' | translate }} : <span class="text-white"> {{totalAmount | currency:'TND'}}  </span>  </div>
+              <i class="zmdi zmdi-download"></i>
+          </header>
+          
+          <!-- Loading indicator -->
+          <div *ngIf="isLoading" class="text-center p-4">
+              <div class="spinner-border text-primary" role="status">
+                  <span class="visually-hidden">{{ 'GENERAL.LOADING' | translate }}</span>
+              </div>
+          </div>
+          
+          <!-- No data message -->
+          <div *ngIf="!isLoading && credits.length === 0" class="text-center p-4">
+              <p class="text-white">{{ 'AFFAIRES.HONORAIRES.NO_CREDITS' | translate }}</p>
+          </div>
+          
+          <!-- Credits list -->
+          <div *ngIf="!isLoading && credits.length > 0">
+              <div class="credit-card" *ngFor="let credit of credits; let i = index">
+                  <div class="credit-details">
+                      <h3 class="credit-amount">{{ 'AFFAIRES.HONORAIRES.TOTAL' | translate }} : {{ credit.totalCredit | currency:'TND' }}</h3>
+                      <p *ngIf="credit.affaire" class="text-white">
+                          {{ 'AFFAIRES.HONORAIRES.AFFAIRE' | translate }}: {{ credit.affaire.numeroAffaire }} - {{ credit.affaire.natureAffaire }}
+                      </p>
+                  </div>
+                  
+                  <table class="projects-table" *ngIf="credit.payedCredit && credit.payedCredit.length > 0">
+                      <thead>
+                          <tr>
+                              <th>{{ 'AFFAIRES.HONORAIRES.AMOUNT' | translate }}</th>
+                              <th>{{ 'GENERAL.DATE' | translate }}</th>
+                              <th>{{ 'AFFAIRES.HONORAIRES.METHOD' | translate }}</th>
+                              <th>{{ 'AFFAIRES.HONORAIRES.NATURE' | translate }}</th>
+                          </tr>
+                      </thead>
+                      <tbody>
+                          <tr *ngFor="let payment of credit.payedCredit; let j = index">
+                              <td>{{ payment.part | currency:'TND' }}</td>
+                              <td>{{ payment.date | date:'dd/MM/yyyy' }}</td>
+                              <td>{{ payment.method }}</td>
+                              <td>{{ payment.natureTranche }}</td>
+                          </tr>
+                      </tbody>
+                  </table>
+                  
+                  <!-- No payments message -->
+                  <div *ngIf="!credit.payedCredit || credit.payedCredit.length === 0" class="text-center p-3">
+                      <p class="text-white">{{ 'AFFAIRES.HONORAIRES.NO_PAYMENTS' | translate }}</p>
+                  </div>
+              </div>
+          </div>
+      </div>
+  </div>
+</main>

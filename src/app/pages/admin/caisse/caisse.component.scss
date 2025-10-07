@@ -1,0 +1,208 @@
+h2, h3 {
+  color: #313e4f;
+  font-family: 'Roboto', sans-serif; /* Modern font */
+}
+/* Main Styles */
+body {
+  font-family: Arial, sans-serif;
+  background-color: #f7f9fc; /* Light background for contrast */
+}
+
+/* Main Container */
+main {
+  padding: 20px;
+}
+
+/* Header */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  width: 100%;
+  background-color: #313e4f; /* Dark background */
+  color: #ffd146; /* Accent color */
+  padding: 15px;
+  border-radius: 8px;
+}
+
+.add-folder-icon {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 1.5rem;
+  color: #ffd146;
+  cursor: pointer;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+}
+
+.total-card {
+  background-color: #ffd146; /* Primary color */
+  border: 1px solid #313e4f; /* Dark color for border */
+  padding: 20px;
+  text-align: center;
+}
+
+.total-value {
+  font-size: 1.5rem; /* Increased font size for visibility */
+  cursor: pointer;
+}
+
+.resource-form {
+  display: flex;
+  flex-direction: column;
+}
+
+.form-group {
+  margin-bottom: 15px; /* Space between form fields */
+}
+
+label {
+  font-weight: bold;
+  color: #313e4f; /* Darker color for labels */
+}
+
+input {
+  border: 1px solid #313e4f; /* Consistent border color */
+  border-radius: 5px;
+}
+
+.btn {
+  border-radius: 8px; /* Rounded corners for buttons */
+  font-size: 16px; /* Larger font size for better readability */
+}
+
+.resources-list {
+  margin-top: 20px;
+}
+
+.resources-list ul {
+  list-style-type: none;
+  padding: 0;
+}
+
+.resources-list li {
+  transition: background-color 0.2s;
+}
+
+.resources-list li:hover {
+  background-color: #eaeaea; /* Light gray background on hover */
+}
+
+.container {
+  padding: 20px;
+}
+
+.head {
+  background-color: #313e4f; /* Dark background for header */
+}
+
+/* Icons */
+.edit-icon {
+  font-size: 18px; /* Larger icon size */
+  color: #313e4f; /* Consistent color with theme */
+  cursor: pointer;
+}
+
+/* Additional Styling */
+.total-card input:focus,
+.resource-form input:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px #ffd146; /* Focus indicator */
+}
+
+/* Responsive Styles */
+@media (max-width: 576px) {
+  .total-card {
+    padding: 15px;
+  }
+}
+
+// Nouveaux styles pour les statistiques
+.stats-section {
+  margin-bottom: 2rem;
+
+  h3 {
+    color: #333;
+    font-weight: 500;
+  }
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 1rem;
+}
+
+.stat-card {
+  background-color: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  transition: transform 0.2s ease-in-out;
+
+  &:hover {
+    transform: translateY(-5px);
+  }
+
+  h4 {
+    font-size: 1rem;
+    font-weight: 500;
+    color: #333;
+    margin-bottom: 1rem;
+  }
+
+  .stat-value {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #2c7be5;
+    text-align: center;
+  }
+
+  .stat-details {
+    margin-top: 0.5rem;
+
+    .stat-item {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.5rem;
+      
+      span:first-child {
+        color: #6c757d;
+      }
+      
+      span:last-child {
+        font-weight: 500;
+      }
+    }
+  }
+}
+
+.receipts-value {
+  color: #28a745 !important;
+}
+
+.expenses-value {
+  color: #dc3545 !important;
+}
+
+.section-title {
+  background-color: #f8f9fa;
+  padding: 10px 15px;
+  border-radius: 5px;
+  margin-bottom: 1.5rem;
+  
+  h3 {
+    margin-bottom: 0;
+    color: #313e4f;
+  }
+}
+
+.receipts-card {
+  background-color: #dbf5e0; /* Fond vert clair pour les recettes */
+  border: 1px solid #28a745;
+}

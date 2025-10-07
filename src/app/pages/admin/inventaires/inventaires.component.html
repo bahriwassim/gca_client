@@ -1,0 +1,348 @@
+<div role="main" class="container-fluid mt-4">
+    <div class="head d-flex justify-content-between align-items-center">
+      <div class="title">{{ 'INTERVENANTS.MANAGEMENT.TITLE' | translate }}</div>
+      <div style="cursor: pointer;" (click)="ouvrirModalAjouter()">
+        <i class="bi bi-plus-circle"></i> {{ 'INTERVENANTS.MANAGEMENT.ADD_NEW' | translate }}
+      </div>
+    </div>
+ <div *ngIf="loading" class="d-flex justify-content-center align-items-center fixed-top w-100 h-100" style="background: rgba(0, 0, 0, 0.5); z-index: 1050;">
+  <div class="spinner-border text-light" role="status">
+    <span class="visually-hidden">{{ 'INTERVENANTS.MANAGEMENT.LOADING' | translate }}</span>
+  </div>
+</div>
+<!-- 
+<form (ngSubmit)="upload()" #uploadForm="ngForm" class="d-flex   align-items-center  mt-4">
+  <div class="form-group">
+    <label for="fileInput" class="form-label">Choisir un fichier</label>
+    <input 
+      type="file" 
+      id="fileInput" 
+      class="form-control" 
+      (change)="onFileSelected($event)" 
+    />
+  </div>
+  <button type="submit" style="background-color: #465a6e; color: white;"  class="btn  ml-2 mt-3">Téléverser</button>
+</form>
+ -->
+ <div class="search-form">
+ <div class="search-bar">
+   <input class="form-control search-input" [(ngModel)]="searchName" placeholder="{{ 'INTERVENANTS.SEARCH.BY_NAME' | translate }}" />
+   <select class="form-select search-input" [(ngModel)]="searchType">
+    <option value="">{{ 'INTERVENANTS.SEARCH.SELECT_TYPE' | translate }}</option>
+    <option value="expert">{{ 'INTERVENANTS.TYPES.EXPERT' | translate }}</option>
+    <option value="huissiers_justices">{{ 'INTERVENANTS.TYPES.HUISSIERS_JUSTICES' | translate }}</option>
+    <option value="huissiers_notaires">{{ 'INTERVENANTS.TYPES.HUISSIERS_NOTAIRES' | translate }}</option>
+    <option value="interpreters">{{ 'INTERVENANTS.TYPES.INTERPRETERS' | translate }}</option>
+    <option value="liquidateursnotairesfiduciaires">{{ 'INTERVENANTS.TYPES.LIQUIDATEURS' | translate }}</option>
+    <option value="medecinslegistes">{{ 'INTERVENANTS.TYPES.MEDECINS_LEGISTES' | translate }}</option>
+    <option value="medecinsdegatsphysiques">{{ 'INTERVENANTS.TYPES.MEDECINS_DEGATS' | translate }}</option>
+    <option value="judiciairesfaillite">{{ 'INTERVENANTS.TYPES.JUDICIAIRES_FAILLITE' | translate }}</option>
+  </select>
+   <button class="btn search-button" (click)="onSearch()">{{ 'INTERVENANTS.SEARCH.SEARCH_BUTTON' | translate }}</button>
+</div>
+  <div ngbDropdown class="d-inline-block" *ngIf="selectedintervenants.length">
+    <button class="btn search-button" ngbDropdownToggle>
+      {{ 'INTERVENANTS.SELECTED' | translate }} {{selectedintervenants.length}}
+    </button>
+    <div ngbDropdownMenu>
+      <div class="action-buttons">
+        <button class="btn hover-btn" (click)="openModal('action1', action1)">
+          {{ 'INTERVENANTS.ACTIONS.ADD_TO_EXISTING_CASE' | translate }}
+        </button>
+        <button class="btn hover-btn" (click)="openModal('action3', action3)">
+          {{ 'INTERVENANTS.ACTIONS.ADD_AND_CREATE_CASE' | translate }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+  <!-- Table with checkboxes -->
+  <div class="projects mt-4">
+    <div class="projects-inner">
+      <header class="projects-header">
+        <div>
+          <div class="title">{{ 'INTERVENANTS.MANAGEMENT.TITLE' | translate }}</div>
+          <div class="count">| {{ intervenants?.length }} {{ 'INTERVENANTS.MANAGEMENT.COUNT' | translate }}</div>
+        </div>
+      </header>
+
+      <table class="projects-table">
+        <thead>
+          <tr>
+            <th><input type="checkbox" (change)="toggleSelectAll($event)"></th>
+            <th>{{ 'INTERVENANTS.MANAGEMENT.TABLE.NAME' | translate }}</th>
+            <th>{{ 'INTERVENANTS.MANAGEMENT.TABLE.ADDRESS' | translate }}</th>
+            <th>{{ 'INTERVENANTS.MANAGEMENT.TABLE.PHONE' | translate }}</th>
+            <th>{{ 'INTERVENANTS.MANAGEMENT.TABLE.PHONE2' | translate }}</th>
+            <th>{{ 'INTERVENANTS.MANAGEMENT.TABLE.TYPE' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tbody>
+            <tr *ngFor="let intervenant of intervenants">
+              <td><input type="checkbox"  (change)="onSelectionChange(intervenant, $event)"></td>
+              <td>{{ intervenant.full_name }}</td>
+              <td>{{ intervenant.adresse }}</td>
+              <td>{{ intervenant.phone1 }}</td>
+              <td>{{ intervenant.phone2 }}</td>
+              <td>{{ intervenant.typeInventaire }}</td>
+            </tr>
+           
+        </tbody>
+      </table>
+      <nav aria-label="Page navigation" class="mt-4" *ngIf="totalItems > limit">
+        <ul class="pagination justify-content-center">
+          <li class="page-item" [class.disabled]="page === 1">
+            <button class="page-link" (click)="onPageChange(page - 1)" [disabled]="page === 1">{{ 'INTERVENANTS.MANAGEMENT.PAGINATION.PREVIOUS' | translate }}</button>
+          </li>
+      
+          <li class="page-item" *ngFor="let pageNum of getPaginationNumbers()"
+              [class.active]="page === pageNum">
+            <button class="page-link" (click)="onPageChange(pageNum)">{{ pageNum }}</button>
+          </li>
+      
+          <li class="page-item" [class.disabled]="page * limit >= totalItems">
+            <button class="page-link" (click)="onPageChange(page + 1)" [disabled]="page * limit >= totalItems">{{ 'INTERVENANTS.MANAGEMENT.PAGINATION.NEXT' | translate }}</button>
+          </li>
+        </ul>
+      </nav>
+      
+      <!-- Pagination -->
+    
+    </div>
+  </div>
+   </div>
+  
+   <ng-template #contentAdd let-modal>
+    <div class="modal-header">
+      <h5 class="modal-title">{{ 'INTERVENANTS.MANAGEMENT.MODAL.ADD_TITLE' | translate }}</h5>
+      <button type="button" class="btn-close" (click)="modal.dismiss('Cross click')"></button>
+    </div>
+    <div class="modal-body">
+      <form [formGroup]="intervenantForm" (ngSubmit)="enregistrerintervenant()">
+        <div class="form-group">
+          <label for="nom">{{ 'INTERVENANTS.MANAGEMENT.MODAL.NAME' | translate }}</label>
+          <input type="text" class="form-control" id="nom" formControlName="nom">
+          <div *ngIf="intervenantForm.get('nom')?.invalid && intervenantForm.get('nom')?.touched" class="text-danger">
+            {{ 'INTERVENANTS.MANAGEMENT.MODAL.NAME_REQUIRED' | translate }}
+          </div>
+        </div>
+  
+        <div class="form-group">
+          <label for="prenom">{{ 'INTERVENANTS.MANAGEMENT.MODAL.FIRSTNAME' | translate }}</label>
+          <input type="text" class="form-control" id="prenom" formControlName="prenom">
+          <div *ngIf="intervenantForm.get('prenom')?.invalid && intervenantForm.get('prenom')?.touched" class="text-danger">
+            {{ 'INTERVENANTS.MANAGEMENT.MODAL.FIRSTNAME_REQUIRED' | translate }}
+          </div>
+        </div>
+  
+        <div class="form-group">
+          <label for="role">{{ 'INTERVENANTS.MANAGEMENT.MODAL.ROLE' | translate }}</label>
+          <input type="text" class="form-control" id="role" formControlName="role">
+          <div *ngIf="intervenantForm.get('role')?.invalid && intervenantForm.get('role')?.touched" class="text-danger">
+            {{ 'INTERVENANTS.MANAGEMENT.MODAL.ROLE_REQUIRED' | translate }}
+          </div>
+        </div>
+  
+        <button type="submit" class="btn btn-primary mr-2" [disabled]="intervenantForm.invalid">
+          {{ 'INTERVENANTS.MANAGEMENT.MODAL.SAVE' | translate }}
+        </button>
+        <button type="button" class="btn btn-secondary" (click)="modal.dismiss('Annuler')">{{ 'INTERVENANTS.MANAGEMENT.MODAL.CANCEL' | translate }}</button>
+      </form>
+    </div>
+  </ng-template>
+  
+   <ng-template #contentDelete let-modal>
+    <div class="modal-header">
+      <h5 class="modal-title">{{ 'INTERVENANTS.MANAGEMENT.MODAL.CONFIRM_DELETE' | translate }}</h5>
+      <button type="button" class="btn-close" (click)="modal.dismiss('Cross click')"></button>
+    </div>
+    <div class="modal-body">
+      <p>{{ 'INTERVENANTS.MANAGEMENT.MODAL.DELETE_CONFIRMATION' | translate }}</p>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" (click)="modal.dismiss('Annuler')">{{ 'INTERVENANTS.MANAGEMENT.MODAL.CANCEL' | translate }}</button>
+      <button type="button" class="btn btn-danger" (click)="confirmerSuppression()">{{ 'INTERVENANTS.MANAGEMENT.MODAL.DELETE' | translate }}</button>
+    </div>
+  </ng-template>
+  
+  <!-- Modal for Action 1 -->
+<ng-template #action1 let-modal>
+  <div class="modal-header">
+    <h4 class="modal-title">{{ 'INTERVENANTS.MANAGEMENT.MODAL.ADD_CASE_TITLE' | translate }}</h4>
+    <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss('Cross click')"></button>
+  </div>
+  <div class="modal-body">
+    <label for="selectAffaire">{{ 'INTERVENANTS.MANAGEMENT.MODAL.CHOOSE_CASE' | translate }}</label>
+    <select id="selectAffaire" class="form-control" [(ngModel)]="selectedAffaire" (change)="affaireSelectionChanged()">
+      <option [ngValue]="null">-- Sélectionnez une affaire --</option>
+      <option *ngFor="let affaire of affaires" [ngValue]="affaire._id">
+        {{ affaire.numeroAffaire || 'Affaire sans numéro' }}
+      </option>
+    </select>
+    <div *ngIf="!affaires || affaires.length === 0" class="text-danger mt-2">
+      Aucune affaire disponible
+    </div>
+    <p class="mt-3">Affaire sélectionnée: 
+      <span *ngIf="selectedAffaireName">{{ selectedAffaireName }}</span>
+      <span *ngIf="!selectedAffaireName">Aucune</span>
+    </p>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-primary" (click)="saveInAffaire()">{{ 'INTERVENANTS.MANAGEMENT.MODAL.SAVE' | translate }}</button>
+    <button type="button" class="btn btn-secondary" (click)="modal.close('Save click')">{{ 'INTERVENANTS.MANAGEMENT.MODAL.CLOSE' | translate }}</button>
+  </div>
+</ng-template>
+
+<!-- Modal for Action 3 -->
+<ng-template #action3 let-modal>
+  <div class="modal-header">
+    <h4 class="modal-title">{{ 'INTERVENANTS.MANAGEMENT.MODAL.CREATE_CASE_TITLE' | translate }}</h4>
+    <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss('Cross click')"></button>
+  </div>
+  <div class="modal-body">
+    <form [formGroup]="affaireForm" >
+       <div class="form-group chips mb-2"  >
+        <span class="badge rounded-pill bg-dark" *ngFor="let item of selectedintervenants" >{{item.full_name}}</span>
+       </div>
+       <div class="form-group">
+
+      <label for="selectAudiance">{{ 'INTERVENANTS.MANAGEMENT.MODAL.CHOOSE_FOLDER' | translate }}</label>
+      <select id="selectAudiance" class="form-control" formControlName="selectedFolder">
+        <option style="color: black;" *ngFor="let folder of folders" [value]="folder._id">{{ folder.numberFolder }}</option>
+      </select>
+      </div>
+      <div class="form-group">
+        <label for="numeroAffaire">{{ 'INTERVENANTS.MANAGEMENT.MODAL.CASE_NUMBER' | translate }}</label>
+        <input type="number" class="form-control" id="numeroAffaire" formControlName="numeroAffaire">
+        <div *ngIf="affaireForm.get('numeroAffaire')?.invalid && affaireForm.get('numeroAffaire')?.touched"
+          class="text-danger">
+          {{ 'INTERVENANTS.MANAGEMENT.MODAL.CASE_NUMBER_REQUIRED' | translate }}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="natureAffaire">{{ 'INTERVENANTS.MANAGEMENT.MODAL.CASE_NATURE' | translate }}</label>
+        <select id="natureAffaire" class="form-control" formControlName="natureAffaire">
+          <option value="">-- {{ 'INTERVENANTS.MANAGEMENT.MODAL.CASE_NATURE_SELECT' | translate }} --</option>
+          <option value="civile">{{ 'NATURE_AFFAIRE.CIVILE' | translate }}</option>
+          <option value="ordre_de_paiement">{{ 'NATURE_AFFAIRE.ORDRE_DE_PAIEMENT' | translate }}</option>
+          <option value="divorce">{{ 'NATURE_AFFAIRE.DIVORCE' | translate }}</option>
+          <option value="pénale">{{ 'NATURE_AFFAIRE.PENALE' | translate }}</option>
+          <option value="ordre_d_opposition">{{ 'NATURE_AFFAIRE.ORDRE_D_OPPOSITION' | translate }}</option>
+          <option value="ordre_dopposition">{{ 'NATURE_AFFAIRE.ORDRE_DOPPOSITION' | translate }}</option>
+          <option value="reglement_judiciaire">{{ 'NATURE_AFFAIRE.REGLEMENT_JUDICIAIRE' | translate }}</option>
+          <option value="locations_commerciales">{{ 'NATURE_AFFAIRE.LOCATIONS_COMMERCIALES' | translate }}</option>
+          <option value="vente_des_immobilisations_saisies">{{ 'NATURE_AFFAIRE.VENTE_IMMOBILISATIONS_SAISIES' | translate }}</option>
+          <option value="professionnelles">{{ 'NATURE_AFFAIRE.PROFESSIONNELLES' | translate }}</option>
+          <option value="urgent">{{ 'NATURE_AFFAIRE.URGENT' | translate }}</option>
+          <option value="affaire_d_ordonnance">{{ 'NATURE_AFFAIRE.AFFAIRE_D_ORDONNANCE' | translate }}</option>
+          <option value="assurance_sociale">{{ 'NATURE_AFFAIRE.ASSURANCE_SOCIALE' | translate }}</option>
+          <option value="opposition_et_demande_de_reexamen">{{ 'NATURE_AFFAIRE.OPPOSITION_DEMANDE_REEXAMEN' | translate }}</option>
+          <option value="appels_des_affaires_accidents_de_travail_et_maladies_professionnelles">{{ 'NATURE_AFFAIRE.APPELS_ACCIDENTS_TRAVAIL_MALADIES' | translate }}</option>
+          <option value="appel_jugement_civils_prononces_par_jugement_cantonal">{{ 'NATURE_AFFAIRE.APPEL_JUGEMENT_CANTONAL' | translate }}</option>
+          <option value="etat_civil">{{ 'NATURE_AFFAIRE.ETAT_CIVIL' | translate }}</option>
+          <option value="dlit__premire_instance">{{ 'NATURE_AFFAIRE.DELIT_PREMIERE_INSTANCE' | translate }}</option>
+          <option value="appel__affaires_civiles">{{ 'NATURE_AFFAIRE.APPEL_AFFAIRES_CIVILES' | translate }}</option>
+          <option value="rglement_judiciaire">{{ 'NATURE_AFFAIRE.REGLEMENT_JUDICIAIRE_VARIANTE' | translate }}</option>
+          <option value="civil">{{ 'NATURE_AFFAIRE.CIVIL' | translate }}</option>
+          <option value="saisie_des_salaires_et_des_honoraires">{{ 'NATURE_AFFAIRE.SAISIE_SALAIRES_HONORAIRES' | translate }}</option>
+          <option value="ordres_d_opposition">{{ 'NATURE_AFFAIRE.ORDRES_D_OPPOSITION' | translate }}</option>
+          <option value="accident_de_travail">{{ 'NATURE_AFFAIRE.ACCIDENT_DE_TRAVAIL' | translate }}</option>
+          <option value="adoption_prise_en_charge">{{ 'NATURE_AFFAIRE.ADOPTION_PRISE_EN_CHARGE' | translate }}</option>
+          <option value="appel__jugement_civils_prononcs_par_jugement_cantonal">{{ 'NATURE_AFFAIRE.APPEL_JUGEMENT_CANTONAL_VARIANTE' | translate }}</option>
+          <option value="justice_pour_enfants">{{ 'NATURE_AFFAIRE.JUSTICE_POUR_ENFANTS' | translate }}</option>
+          <option value="dlit_appel">{{ 'NATURE_AFFAIRE.DELIT_APPEL' | translate }}</option>
+          <option value="dlit_cantonal">{{ 'NATURE_AFFAIRE.DELIT_CANTONAL' | translate }}</option>
+          <option value="civil_Cassastion">{{ 'NATURE_AFFAIRE.CIVIL_CASSATION' | translate }}</option>
+          <option value="normale">{{ 'NATURE_AFFAIRE.NORMALE' | translate }}</option>
+          <option value="de_moment_a_un_autre">{{ 'NATURE_AFFAIRE.DE_MOMENT_A_UN_AUTRE' | translate }}</option>
+          <option value="opposition_des_decisions">{{ 'NATURE_AFFAIRE.OPPOSITION_DES_DECISIONS' | translate }}</option>
+          <option value="allégation_d_exces_de_priorité">{{ 'NATURE_AFFAIRE.ALLEGATION_EXCES_PRIORITE' | translate }}</option>
+          <option value="commercial">{{ 'NATURE_AFFAIRE.COMMERCIAL' | translate }}</option>
+          <option value="mise_a_jour">{{ 'NATURE_AFFAIRE.MISE_A_JOUR' | translate }}</option>
+          <option value="enregistrement">{{ 'NATURE_AFFAIRE.ENREGISTREMENT' | translate }}</option>
+          <option value="difficulte_d_execution">{{ 'NATURE_AFFAIRE.DIFFICULTE_EXECUTION' | translate }}</option>
+          <option value="opposition_sur_la_decision_de_conservation_fonciere">{{ 'NATURE_AFFAIRE.OPPOSITION_DECISION_CONSERVATION_FONCIERE' | translate }}</option>
+        </select>
+        <div *ngIf="affaireForm.get('natureAffaire')?.invalid && affaireForm.get('natureAffaire')?.touched" class="text-danger">
+          {{ 'INTERVENANTS.MANAGEMENT.MODAL.CASE_NATURE_REQUIRED' | translate }}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="dateAudience">{{ 'INTERVENANTS.MANAGEMENT.MODAL.HEARING_DATE' | translate }}</label>
+        <input type="date" class="form-control" id="dateAudience" formControlName="dateAudience">
+        <div *ngIf="affaireForm.get('dateAudience')?.invalid && affaireForm.get('dateAudience')?.touched"
+          class="text-danger">
+          {{ 'INTERVENANTS.MANAGEMENT.MODAL.HEARING_DATE_REQUIRED' | translate }}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="Opposite">{{ 'INTERVENANTS.MANAGEMENT.MODAL.OPPOSITE' | translate }}</label>
+        <input type="text" class="form-control" id="Opposite" formControlName="opposite">
+        <div *ngIf="affaireForm.get('opposite')?.invalid && affaireForm.get('opposite')?.touched"
+          class="text-danger">
+          {{ 'INTERVENANTS.MANAGEMENT.MODAL.OPPOSITE_REQUIRED' | translate }}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="files">{{ 'INTERVENANTS.MANAGEMENT.MODAL.ADD_FILES' | translate }}</label>
+        <input type="file" class="form-control" id="files" (change)="onFileChange($event)" multiple>
+      </div>
+
+      <div *ngIf="selectedFiles ">
+        <p>{{ 'INTERVENANTS.MANAGEMENT.MODAL.SELECTED_FILES' | translate }}:</p>
+        <ul>
+          <li  >{{ selectedFiles.name }}</li>
+        </ul>
+      </div>
+<!-- 
+      <div class="form-check">
+        <input type="checkbox" class="form-check-input" id="aboutissement" formControlName="aboutissement">
+        <label class="form-check-label" for="aboutissement">Aboutie</label>
+      </div> -->
+
+      <div class="form-group">
+        <label for="category">{{ 'INTERVENANTS.MANAGEMENT.MODAL.CATEGORY' | translate }}</label>
+        <select id="category" class="form-control" formControlName="category">
+          <option value="">{{ 'INTERVENANTS.MANAGEMENT.MODAL.CATEGORY_SELECT' | translate }}</option>
+          <option value="civil">{{ 'CATEGORIES.CIVIL' | translate }}</option>
+          <option value="pénale">{{ 'CATEGORIES.PENALE' | translate }}</option>
+          <option value="administrative">{{ 'CATEGORIES.ADMINISTRATIVE' | translate }}</option>
+          <option value="commercial">{{ 'CATEGORIES.COMMERCIAL' | translate }}</option>
+          <option value="immobilière">{{ 'CATEGORIES.IMMOBILIERE' | translate }}</option>
+          <option value="militaire">{{ 'CATEGORIES.MILITAIRE' | translate }}</option>
+        </select>
+        <div *ngIf="affaireForm.get('category')?.invalid && affaireForm.get('category')?.touched" class="text-danger">
+          {{ 'INTERVENANTS.MANAGEMENT.MODAL.CATEGORY_REQUIRED' | translate }}
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="degre">{{ 'INTERVENANTS.MANAGEMENT.MODAL.DEGRE' | translate }}</label>
+        <select id="degre" class="form-control" formControlName="degre">
+          <option value="">{{ 'INTERVENANTS.MANAGEMENT.MODAL.DEGRE_SELECT' | translate }}</option>
+          <option value="premiere_instance">{{ 'DEGRE.PREMIERE_INSTANCE' | translate }}</option>
+          <option value="appel">{{ 'DEGRE.APPEL' | translate }}</option>
+          <option value="Cassastion">{{ 'DEGRE.CASSATION' | translate }}</option>
+          <option value="demande_reexamen">{{ 'DEGRE.DEMANDE_REEXAMEN' | translate }}</option>
+          <option value="opposition_premiere">{{ 'DEGRE.OPPOSITION_PREMIERE' | translate }}</option>
+          <option value="opposition_appel">{{ 'DEGRE.OPPOSITION_APPEL' | translate }}</option>
+          <option value="cantonal">{{ 'DEGRE.CANTONAL' | translate }}</option>
+        </select>
+        <div *ngIf="affaireForm.get('degre')?.invalid && affaireForm.get('degre')?.touched" class="text-danger">
+          {{ 'INTERVENANTS.MANAGEMENT.MODAL.DEGRE_REQUIRED' | translate }}
+        </div>
+      </div>
+     </form>
+  </div>
+  <div class="modal-footer">
+
+    <button type="submit" class="btn btn-primary mr-2" [disabled]="affaireForm.invalid" (click)="addNewAffaire()">
+      {{ 'INTERVENANTS.MANAGEMENT.MODAL.SAVE' | translate }}
+    </button>
+    <button type="button" class="btn btn-secondary" (click)="modal.close('Save click')">{{ 'INTERVENANTS.MANAGEMENT.MODAL.CLOSE' | translate }}</button>
+  </div>
+</ng-template>

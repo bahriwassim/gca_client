@@ -1,0 +1,111 @@
+<div class="main  container-fluid mt-4">
+ 
+  <div class="header">
+    <span class="text-white">{{ 'ADMIN.CABINET.TITLE' | translate }}</span>
+          </div>
+    <div class="card mt-4">
+      <div class="card-header text-light">
+        <h5 class="mb-0">{{ 'ADMIN.CABINET.CABINETS' | translate }}</h5>
+        <button class="btn btn-sm  btn-warning" (click)="openCabinetModal(cabinetModal)">{{ 'ADMIN.CABINET.ADD_CABINET' | translate }}</button>
+
+      </div>
+      <div class="card-body">
+        <table class="table table-bordered">
+          <thead>
+            <tr>
+              <th>{{ 'ADMIN.CABINET.NAME' | translate }}</th>
+              <th>{{ 'ADMIN.CABINET.ADDRESS' | translate }}</th>
+              <th>{{ 'ADMIN.CABINET.DESCRIPTION' | translate }}</th>
+              <th>{{ 'ADMIN.CABINET.ACTIONS' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngIf="cabinet && cabinet._id">
+              <td>{{ cabinet.name }}</td>
+              <td>{{ cabinet.address }}</td>
+              <td>{{ cabinet.description }}</td>
+              <td>
+                  <button class="btn btn-outline-warning btn-sm" (click)="editCabinet(cabinetModal)">{{ 'ADMIN.CABINET.EDIT' | translate }}</button>
+                  <button class="btn btn-outline-danger btn-sm" (click)="deleteCabinet(cabinet)">{{ 'ADMIN.CABINET.DELETE' | translate }}</button>
+              </td>
+          </tr>
+          
+          </tbody>
+        </table>
+      </div>
+    </div>
+  
+    <!-- NgbModal Content -->
+    <ng-template #cabinetModal let-modal>
+      <div class="modal-header">
+        <h5 class="modal-title">{{ editIndex === null ? ('ADMIN.CABINET.ADD_CABINET' | translate) : ('ADMIN.CABINET.EDIT_CABINET' | translate) }}</h5>
+        <button type="button" class="close" aria-label="Close" (click)="modal.dismiss('Cross click')">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="cabinetForm" (ngSubmit)="saveCabinet(modal)">
+          <div class="form-group">
+            <label for="cabinetName">{{ 'ADMIN.CABINET.CABINET_NAME' | translate }}:</label>
+            <input type="text" id="cabinetName" formControlName="name" class="form-control" placeholder="Entrez le nom du cabinet" />
+            <div *ngIf="cabinetForm.controls['name'].invalid && cabinetForm.controls['name'].touched" class="text-danger">
+              {{ 'ADMIN.CABINET.NAME_REQUIRED' | translate }}
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="cabinetLocalisation">{{ 'ADMIN.CABINET.CABINET_LOCATION' | translate }}:</label>
+            <input type="text" id="cabinetLocalisation" formControlName="localisation" class="form-control" placeholder="Entrez la localisation" />
+            <div *ngIf="cabinetForm.controls['localisation'].invalid && cabinetForm.controls['localisation'].touched" class="text-danger">
+              {{ 'ADMIN.CABINET.LOCATION_REQUIRED' | translate }}
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="cabinetDescription">{{ 'ADMIN.CABINET.CABINET_DESCRIPTION' | translate }}:</label>
+            <input type="text" id="cabinetDescription" formControlName="description" class="form-control" placeholder="Entrez la description" />
+            <div *ngIf="cabinetForm.controls['description'].invalid && cabinetForm.controls['description'].touched" class="text-danger">
+              {{ 'ADMIN.CABINET.DESCRIPTION_REQUIRED' | translate }}
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="cabinetAddress">{{ 'ADMIN.CABINET.CABINET_ADDRESS' | translate }}:</label>
+            <input type="text" id="cabinetAddress" formControlName="address" class="form-control" placeholder="Entrez l'adresse" />
+            <div *ngIf="cabinetForm.controls['address'].invalid && cabinetForm.controls['address'].touched" class="text-danger">
+              {{ 'ADMIN.CABINET.ADDRESS_REQUIRED' | translate }}
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary">{{ editIndex === null ? ('ADMIN.CABINET.ADD' | translate) : ('ADMIN.CABINET.UPDATE' | translate) }}</button>
+        </form>
+      </div>
+      
+    </ng-template>
+   
+  
+  
+        <app-sous-admins [users]="sousAdmins"></app-sous-admins>
+        <!-- <form [formGroup]="userForm" (ngSubmit)="addUser()">
+          <div class="form-row mb-3">
+            <div class="col">
+              <input
+                type="text"
+                formControlName="username"
+                class="form-control"
+                placeholder="Add user name"
+                required
+              />
+            </div>
+            <div class="col-auto">
+              <button type="submit" class="btn btn-primary">Add User</button>
+            </div>
+          </div>
+        </form>
+  
+        <ul class="list-group mt-3">
+          <li *ngFor="let user of users" class="list-group-item d-flex justify-content-between align-items-center">
+            <span>{{ user.username }}</span>
+            <div>
+              <button class="btn btn-outline-warning btn-sm"  >Edit</button>
+              <button class="btn btn-outline-danger btn-sm" (click)="deleteUser(user)">Delete</button>
+            </div>
+          </li>
+        </ul> -->
+ 

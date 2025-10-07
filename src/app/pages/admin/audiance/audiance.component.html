@@ -1,0 +1,259 @@
+
+  
+  
+  <div role="main" class="container-fluid mt-4">
+    <div  class="head mb-5 ">
+        <div class="title ">
+          </div>
+        
+      </div>
+      <div class="d-flex justify-content-between mb-3">
+        <div></div>
+        <button class="btn btn-secondary" (click)="goBack()">{{ 'GENERAL.BACK' | translate }}</button>
+      </div>
+      
+    
+      <div  class="crud-offer">
+        <div class="projects mb-4">
+          <div class="projects-inner">
+            <header class="projects-header">
+              <div>
+                <div class="title">{{ 'HEARINGS.TITLE' | translate }}</div>
+                <div class="count">| {{ 'HEARINGS.TITLE' | translate }}</div>
+                <i class="zmdi zmdi-download"></i>
+              </div>
+              <div style="cursor: pointer;" (click)="openModal(addAudianceModal)"   >
+                <i class="bi bi-plus-circle"></i> {{ 'HEARINGS.NEW_HEARING' | translate }}
+              </div>
+            </header>
+  
+            <table class="projects-table">
+              <thead>
+                <tr>
+                  <th>{{ 'GENERAL.NUMBER' | translate }}</th>
+                   <th>{{ 'GENERAL.DATE' | translate }}</th>
+                   <th>{{ 'GENERAL.DESCRIPTION' | translate }}</th>
+                   <th>{{ 'HEARINGS.COURT' | translate }}</th>
+                   <th>{{ 'HEARINGS.TYPE' | translate }}</th>
+                   <th>{{ 'GENERAL.FILES' | translate }}</th>
+                  <th>{{ 'GENERAL.ACTIONS' | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+          
+                <tr *ngFor="let item of getPaginatedAudiences()">
+                  <td>{{ item.numero   }}</td>
+                     <td>{{ item.dateAudiance | date }}</td>
+                    <td>{{ item.description }}</td>
+                     <td>{{ item.tribunal.nom  }}  </td>
+                     <td>{{item?.type}}</td>
+
+                    <td><i class="fas fa-file pe-auto" (click)="openFiles(item.files)" ></i></td>
+
+                    <td class="btns">
+                      <button class="btn btn-sm btn-action" (click)="openModal(editaudianceModal,item )" >{{ 'GENERAL.EDIT' | translate }}</button>
+                      <button *ngIf="item._id" class="btn btn-sm btn-danger" (click)="deleteaudiance(item._id)">{{ 'GENERAL.DELETE' | translate }}</button>
+                    </td>
+                  </tr>
+              </tbody>
+            </table>
+  
+            <nav aria-label="Page navigation" class="mt-4" *ngIf="totalItems > 0">
+              <div class="mb-2 text-center text-muted">
+                Showing {{ (currentPage - 1) * itemsPerPage + 1 }} - {{ currentPage * itemsPerPage > totalItems ? totalItems : currentPage * itemsPerPage }} of {{ totalItems }} audiences
+              </div>
+              <ul class="pagination justify-content-center" *ngIf="totalPages > 1">
+                <li class="page-item" [class.disabled]="currentPage === 1">
+                  <button class="page-link" (click)="goToPreviousPage()" [disabled]="currentPage === 1">
+                    {{ 'GENERAL.PREVIOUS' | translate }}
+                  </button>
+                </li>
+                <li class="page-item" *ngFor="let page of getPagesArray()" [class.active]="currentPage === page">
+                  <button class="page-link" (click)="changePage(page)">{{ page }}</button>
+                </li>
+                <li class="page-item" [class.disabled]="currentPage === totalPages">
+                  <button class="page-link" (click)="goToNextPage()" [disabled]="currentPage === totalPages">
+                    {{ 'GENERAL.NEXT' | translate }}
+                  </button>
+                </li>
+              </ul>
+            </nav>
+          </div>
+        </div>
+      </div>
+  
+      </div>
+      <ng-template #addAudianceModal let-modal>
+        <div class="modal-header">
+          <h5 class="modal-title">{{ 'HEARINGS.NEW_HEARING' | translate }}</h5>
+          <button type="button" class="btn-close" (click)="modal.dismiss('Close')" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <form [formGroup]="audianceForm">
+            <div class="form-group">
+              <label for="date">{{ 'GENERAL.DATE' | translate }}</label>
+              <input type="date" id="date" class="form-control" formControlName="date" />
+              <div *ngIf="audianceForm.get('date')?.invalid && audianceForm.get('date')?.touched" class="text-danger">
+                {{ 'ERRORS.REQUIRED' | translate }}
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="numero">{{ 'HEARINGS.HEARING_NUMBER' | translate }}</label>
+              <input type="number" id="numero" class="form-control" formControlName="numero" />
+              <div *ngIf="audianceForm.get('numero')?.invalid && audianceForm.get('numero')?.touched" class="text-danger">
+                {{ 'ERRORS.REQUIRED' | translate }}
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="description">{{ 'GENERAL.DESCRIPTION' | translate }}</label>
+              <input type="textarea" id="description" class="form-control" formControlName="description" />
+              <div *ngIf="audianceForm.get('description')?.invalid && audianceForm.get('description')?.touched" class="text-danger">
+                {{ 'ERRORS.REQUIRED' | translate }}
+              </div>
+            </div>
+              
+            <div class="form-group">
+              <label for="type">{{ 'HEARINGS.TYPE' | translate }}</label>
+              <select id="type" class="form-control" formControlName="type">
+                <option *ngFor="let t of typeaudiance" [value]="t.translate ? (t.label | translate) : t.label">
+                  {{ t.translate ? (t.label | translate) : t.label }}
+                </option>
+              </select>
+              <div *ngIf="audianceForm.get('type')?.invalid && audianceForm.get('type')?.touched" class="text-danger">
+                {{ 'ERRORS.REQUIRED' | translate }}
+              </div>
+            </div>
+  
+   
+           
+            <div class="form-group">
+              <label for="cercles">{{ 'HEARINGS.COURT' | translate }}</label>
+              <select id="cercles" class="form-control" formControlName="tribunal">
+                <option *ngFor="let trib of tribunals" [value]="trib._id">{{ trib.nom }}</option>
+              </select>
+              <div *ngIf="audianceForm.get('tribunal')?.invalid && audianceForm.get('tribunal')?.touched" class="text-danger">
+                {{ 'ERRORS.REQUIRED' | translate }}
+              </div>
+            </div>
+            
+            <div class="form-group">
+              <label for="files">{{ 'DOCUMENTS.UPLOAD_FILE' | translate }}:</label>
+              <input class="form-control" id="files" type="file" (change)="onFilesSelected($event)" multiple />
+            </div>
+          </form>
+        </div>
+        
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" (click)="modal.dismiss('Cancel')">{{ 'GENERAL.CANCEL' | translate }}</button>
+          <button type="button" class="btn btn-primary" (click)="modal.close()">{{ 'GENERAL.SAVE' | translate }}</button>
+        </div>
+      </ng-template>
+    
+      <ng-template #editaudianceModal let-modal>
+        <div class="modal-header">
+          <h5 class="modal-title">{{ 'HEARINGS.EDIT' | translate }}</h5>
+          <button type="button" class="btn-close" (click)="modal.dismiss('Close')" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <form [formGroup]="audianceForm" (ngSubmit)="editaudiance(modal)">
+            <div class="form-group">
+              <label for="date">{{ 'GENERAL.DATE' | translate }}</label>
+              <input
+                type="date"
+                id="date"
+                class="form-control"
+                formControlName="date"
+                required
+              />
+              <div *ngIf="audianceForm.get('date')?.invalid && audianceForm.get('date')?.touched" class="text-danger">
+                {{ 'ERRORS.REQUIRED' | translate }}
+              </div>
+            </div>
+      
+            <div class="form-group">
+              <label for="numero">{{ 'HEARINGS.HEARING_NUMBER' | translate }}</label>
+              <input
+                type="text"
+                id="numero"
+                class="form-control"
+                formControlName="numero"
+                required
+              />
+              <div *ngIf="audianceForm.get('numero')?.invalid && audianceForm.get('numero')?.touched" class="text-danger">
+                {{ 'ERRORS.REQUIRED' | translate }}
+              </div>
+            </div>
+      
+            <div class="form-group">
+              <label for="description">{{ 'GENERAL.DESCRIPTION' | translate }}</label>
+              <input
+                type="text"
+                id="description"
+                class="form-control"
+                formControlName="description"
+                required
+              />
+              <div *ngIf="audianceForm.get('description')?.invalid && audianceForm.get('description')?.touched" class="text-danger">
+                {{ 'ERRORS.REQUIRED' | translate }}
+              </div>
+            </div>
+      
+            <div class="form-group">
+              <label for="cercles">{{ 'HEARINGS.COURT' | translate }}</label>
+              <select id="cercles" class="form-control" formControlName="tribunal">
+                <option *ngFor="let trib of tribunals" [value]="trib._id">{{ trib.nom }}</option>
+              </select>
+              <div *ngIf="audianceForm.get('tribunal')?.invalid && audianceForm.get('tribunal')?.touched" class="text-danger">
+                {{ 'ERRORS.REQUIRED' | translate }}
+              </div>
+            </div>
+      
+            <div class="form-group">
+              <label for="type">{{ 'HEARINGS.TYPE' | translate }}</label>
+              <select id="type" class="form-control" formControlName="type">
+                <option *ngFor="let t of typeaudiance" [value]="t.translate ? (t.label | translate) : t.label">
+                  {{ t.translate ? (t.label | translate) : t.label }}
+                </option>
+              </select>
+              <div *ngIf="audianceForm.get('type')?.invalid && audianceForm.get('type')?.touched" class="text-danger">
+                {{ 'ERRORS.REQUIRED' | translate }}
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="files">{{ 'DOCUMENTS.UPLOAD_FILE' | translate }}:</label>
+              <input class="form-control" id="files" type="file" (change)="onFilesSelected($event)" multiple />
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" (click)="modal.dismiss('Cancel')">{{ 'GENERAL.CANCEL' | translate }}</button>
+          <button
+            type="button"
+            class="btn btn-primary"
+            [disabled]="audianceForm.invalid"
+            (click)="editaudiance( modal)"
+          >
+            {{ 'GENERAL.EDIT' | translate }}
+          </button>
+        </div>
+      </ng-template>
+      
+      <ng-template #fileModal let-modal>
+        <div class="modal-header">
+          <h5 class="modal-title">{{ 'HEARINGS.DETAILS_MODAL.TITLE' | translate }}</h5>
+          <button type="button" class="btn-close" (click)="modal.dismiss('Close')"></button>
+        </div>
+        <div class="modal-body">
+          <ngb-carousel *ngIf="files.length" activeIndex="0" class="owl-carousel">
+            <ng-template ngbSlide *ngFor="let file of files">
+               <div class="carousel-item"> 
+                <pdf-viewer [src]="file" [render-text]="true" [original-size]="false" style="width: 100%; height: 500px;"></pdf-viewer>
+              </div>
+            </ng-template>
+          </ngb-carousel>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" (click)="modal.dismiss('Close')">{{ 'GENERAL.CLOSE' | translate }}</button>
+        </div>
+      </ng-template>
+      

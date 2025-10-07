@@ -1,0 +1,62 @@
+<div role="main" class="container-fluid mt-4">
+
+  <div class="header">
+    <form [formGroup]="filters" (ngSubmit)="onFilterChange()" class="text-center">
+      <div class="row mb-3">
+        <div class="col-md-4">
+          <label for="clientName" class="form-label">{{ 'ADMIN.AFFAIRES.CLIENT_NAME' | translate }}</label>
+          <input id="clientName" formControlName="clientName" class="form-control" placeholder="{{ 'ADMIN.AFFAIRES.ENTER_CLIENT_NAME' | translate }}" />
+        </div>
+        <div class="col-md-4">
+          <label for="folderNumber" class="form-label">{{ 'ADMIN.AFFAIRES.FOLDER_NUMBER' | translate }}</label>
+          <input id="folderNumber" formControlName="folderNumber" class="form-control" placeholder="{{ 'ADMIN.AFFAIRES.ENTER_FOLDER_NUMBER' | translate }}" />
+        </div>
+        <div class="col-md-4">
+          <label for="degre" class="form-label">{{ 'ADMIN.AFFAIRES.DEGREE' | translate }}</label>
+          <input id="degre" formControlName="degre" class="form-control" placeholder="{{ 'ADMIN.AFFAIRES.ENTER_DEGREE' | translate }}" />
+        </div>
+        <div class="col-md-12 mt-3 text-end">
+          <button type="submit" class="btn btn-primary">{{ 'GENERAL.FILTER' | translate }}</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div class="container mt-4">
+    <div *ngIf="affaires.length === 0 && filterApplied" class="mt-3 text-center">
+      <p>{{ 'ADMIN.AFFAIRES.NO_AFFAIRES_FOUND' | translate }}</p>
+    </div>
+
+    <div class="row" *ngIf="filterApplied"> 
+      <div *ngFor="let affaire of affaires" class="col-md-12">
+        <div class="card mb-4">
+          <div class="card-body">
+            <h5 class="card-title">{{ affaire.natureAffaire }}</h5>
+            <p><strong>{{ 'ADMIN.AFFAIRES.FOLDER' | translate }}:</strong> {{ affaire.folder?.titleFolder }}</p>
+            <p *ngIf="affaire.client"><strong>{{ 'ADMIN.AFFAIRES.CLIENT' | translate }}:</strong> {{ affaire.client.name }}</p>
+            <p><strong>{{ 'ADMIN.AFFAIRES.FOLDER_NUMBER' | translate }}:</strong> {{ affaire.folder?.numberFolder }}</p>
+            <p><strong>{{ 'ADMIN.AFFAIRES.DEGREE' | translate }}:</strong> {{ affaire.degre }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <nav aria-label="Page navigation" class="mt-4" *ngIf="filterApplied">
+      <ul class="pagination justify-content-center">
+        <li class="page-item" [ngClass]="{ disabled: page <= 1 }">
+          <a class="page-link" (click)="onPageChange(page - 1)" aria-label="Previous">
+            <span aria-hidden="true">&laquo;</span>
+          </a>
+        </li>
+        <li class="page-item" *ngFor="let p of [].constructor(getTotalPages()); let i = index" [ngClass]="{ active: i + 1 === page }">
+          <a class="page-link" (click)="onPageChange(i + 1)">{{ i + 1 }}</a>
+        </li>
+        <li class="page-item" [ngClass]="{ disabled: page >= getTotalPages() }">
+          <a class="page-link" (click)="onPageChange(page + 1)" aria-label="Next">
+            <span aria-hidden="true">&raquo;</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</div>

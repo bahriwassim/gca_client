@@ -1,0 +1,25 @@
+<!-- <app-lock *ngIf="isLocked" (unlocked)="isLocked = false"></app-lock> -->
+<!-- *ngIf="!isLocked" -->
+<div id="warraper"  >
+    <div id="logo"  routerLink="/" style="cursor: pointer;" ><span>GCA</span></div>
+    <span id="show-label-menu">{{ 'GENERAL.MOBILE_MENU' | translate }}</span>
+    <div id="left-menu">
+        <ul>
+           <li><a routerLink="/compte/mesaffaires" routerLinkActive="active"><i class="fas fa-briefcase"></i><span> {{ 'ADMIN.MES_AFFAIRES' | translate }}</span></a></li>
+          <li><a routerLink="/compte/mesrendezvous" routerLinkActive="active"><i class="fas fa-calendar-check"></i><span>{{ 'ADMIN.MES_RENDEZ_VOUS' | translate }}</span></a></li>
+             <li><a routerLink="/compte/meshonnoraire" routerLinkActive="active"><i class="fas fa-coins"></i><span>{{ 'ADMIN.MES_HONORAIRES' | translate }}</span></a></li>
+ 
+          <li><a routerLink="/compte/mesparams" routerLinkActive="active" ><i class="fas fa-cogs"></i><span>{{ 'ADMIN.PARAMETRES_PROFIL' | translate }}</span></a></li>
+        </ul>
+    </div>
+     <div id="top-header">
+        <app-language-selector class="float-right mr-3"></app-language-selector>
+        <i class="fas fa-user float-right"></i>
+        <i class="fas fa-comments float-right"></i>
+        <i id="toggle-menu" class="fas fa-bars float-left"></i>
+        <i (click)="logout()" class="fas fa-sign-out-alt float-right"></i>
+    </div>
+    <div id="main-content">
+        <router-outlet />
+    </div>
+</div>

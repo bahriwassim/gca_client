@@ -1,0 +1,149 @@
+<main role="main" class="container-fluid mt-4">
+    <div class="header">
+        <span class="text-white">{{ 'AFFAIRES.HONORAIRES.TITLE' | translate }}</span>
+        <div (click)="openModalFunction(myModalContent)" class="add-folder-icon">
+            <i class="bi bi-plus"></i>
+        </div>
+    </div>
+
+    <!-- Grid Container -->
+    <div class="form-group search-form">
+        <input type="text" id="clientSearch" class="form-control search-input" [(ngModel)]="searchTerm" (input)="filterClients()" placeholder="{{ 'AFFAIRES.HONORAIRES.SEARCH_CLIENT' | translate }}" />
+        <ul *ngIf="filteredClients.length > 0" class="list-group mt-2">
+            <li class="list-group-item" style="cursor: pointer;" *ngFor="let client of filteredClients" (click)="selectClient(client)">
+                <i class="fas fa-user"></i> {{ client.username }} {{ client.lastname }}
+            </li>
+        </ul>
+    </div>
+
+    <div *ngIf="selectedClient" class="info-section p-4 bg-white shadow-md rounded-lg mt-4">
+        <img [src]="selectedClientInfo?.userProfile" alt="{{ 'AFFAIRES.HONORAIRES.CLIENT_IMAGE' | translate }}" class="rounded-circle user-profile" />
+        <div>
+            <div class="client-info mb-4">
+                <div>
+                    <h4 class="text-lg font-semibold">{{ selectedClientInfo?.username }} {{ selectedClientInfo?.lastname }}</h4>
+                    <p class="text-sm text-gray-600"><i class="fas fa-envelope"></i> {{ selectedClientInfo?.email }}</p>
+                    <p class="text-sm text-gray-600"><i class="fas fa-phone"></i> {{ selectedClientInfo?.telephone1 }}</p>
+                </div>
+            </div>
+            <div class="total-honoraires">
+                <h4 class="font-semibold">{{ 'AFFAIRES.HONORAIRES.TOTAL' | translate }}</h4>
+                <p class="text-lg text-green-600 font-bold">{{ totalHonoraires | currency:'TND' }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="grid-container" *ngIf="selectedClient" class="grid-container">
+        <div *ngFor="let item of credits" class="card shadow-sm">
+            <div class="card-body">
+                <input type="radio" id="base" name="subscription" value="base">
+                <h5 class="card-title">{{ 'AFFAIRES.HONORAIRES.AFFAIRE' | translate }}: {{ item.affaire?.numeroAffaire }} - {{ item.affaire?.natureAffaire }}</h5>
+                <p class="card-text">{{ 'AFFAIRES.HONORAIRES.TOTAL_PAYE' | translate }}: <strong>{{ item.totalCredit | currency:'TND' }}</strong></p>
+                <p class="card-text">{{ 'AFFAIRES.HONORAIRES.TRANCHE_PAYE' | translate }}: <i (click)="openPaymentModal(item)" class="fas fa-eye"></i></p>
+                <div class="d-flex justify-content-between mt-4">
+                    <button class="btn btn-sm btn-primary" (click)="openHonorairesModal(item.client, item.affaire, item)">{{ 'AFFAIRES.HONORAIRES.MODIFIER' | translate }}</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<ng-template #myModalContent let-modal>
+    <div class="modal-header">
+        <h5 class="modal-title" id="addAffaireModalLabel">{{ 'AFFAIRES.HONORAIRES.ADD_TITLE' | translate }}</h5>
+        <button type="button" class="close" (click)="modal.dismiss()">
+            <span>&times;</span>
+        </button>
+    </div>
+
+    <div class="modal-body">
+        <div class="form-group">
+            <label for="clientSelect">{{ 'AFFAIRES.HONORAIRES.SELECT_CLIENT' | translate }}</label>
+            <select id="clientSelect" class="form-control" [(ngModel)]="selectedClient" (change)="onClientSelect($event)">
+                <option selected> </option>
+                <option *ngFor="let client of clients" [value]="client._id">{{ client.lastname }} {{ client.username }}</option>
+            </select>
+        </div>
+
+        <div class="form-group" *ngIf="affaires && affaires.length > 0">
+            <label for="affaireSelect">{{ 'AFFAIRES.HONORAIRES.SELECT_AFFAIRE' | translate }}</label>
+            <select id="affaireSelect" class="form-control" [(ngModel)]="selectedAffaire" (change)="onAffaireSelect()">
+                <option *ngFor="let affaire of affaires" [value]="affaire._id">{{ affaire.numeroAffaire }} {{ affaire.natureAffaire }}</option>
+            </select>
+        </div>
+
+        <div *ngIf="selectedAffaire">
+            <div class="form-group">
+                <label for="totalCredit">{{ 'AFFAIRES.HONORAIRES.TOTAL_AMOUNT' | translate }}</label>
+                <input type="number" id="totalCredit" class="form-control" [(ngModel)]="credit.totalCredit" placeholder="{{ 'AFFAIRES.HONORAIRES.ENTER_TOTAL' | translate }}" />
+            </div>
+
+            <div *ngFor="let payment of credit.payedCredit; let i = index">
+                <div class="form-group">
+                    <label for="part{{ i }}">{{ 'AFFAIRES.HONORAIRES.AMOUNT_PAID' | translate }}</label>
+                    <input type="number" id="part{{ i }}" class="form-control" [(ngModel)]="payment.part" />
+                </div>
+
+                <div class="form-group">
+                    <label for="date{{ i }}">{{ 'GENERAL.DATE' | translate }}</label>
+                    <input type="date" id="date{{ i }}" class="form-control" [(ngModel)]="payment.date" />
+                </div>
+
+                <div class="form-group">
+                    <label for="method{{ i }}">{{ 'AFFAIRES.HONORAIRES.PAYMENT_METHOD' | translate }}</label>
+                    <select id="method{{ i }}" class="form-control" [(ngModel)]="payment.method">
+                        <option value="cheque">{{ 'AFFAIRES.HONORAIRES.CHEQUE' | translate }}</option>
+                        <option value="espece">{{ 'AFFAIRES.HONORAIRES.CASH' | translate }}</option>
+                        <option value="credit card">{{ 'AFFAIRES.HONORAIRES.CREDIT_CARD' | translate }}</option>
+                        <option value="bank transfer">{{ 'AFFAIRES.HONORAIRES.BANK_TRANSFER' | translate }}</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="natureTranche">{{ 'AFFAIRES.HONORAIRES.NATURE_TRANCHE' | translate }}</label>
+                    <select id="natureTranche" class="form-control" [(ngModel)]="payment.natureTranche">
+                        <option value="Avance">{{ 'AFFAIRES.HONORAIRES.ADVANCE' | translate }}</option>
+                        <option value="Règlement définitif">{{ 'AFFAIRES.HONORAIRES.FINAL_PAYMENT' | translate }}</option>
+                        <option value="Frais">{{ 'AFFAIRES.HONORAIRES.FEES' | translate }}</option>
+                    </select>
+                </div>
+
+                <button type="button" class="btn btn-danger btn-sm" (click)="removePayment(i)">{{ 'GENERAL.DELETE' | translate }}</button>
+            </div>
+
+            <button type="button" class="btn btn-primary btn-sm mt-3" (click)="addPayment()">{{ 'AFFAIRES.HONORAIRES.ADD_PAYMENT' | translate }}</button>
+        </div>
+    </div>
+
+    <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="modal.close()">{{ 'GENERAL.CLOSE' | translate }}</button>
+        <button type="button" class="btn btn-primary" (click)="saveCredit()">{{ 'GENERAL.SAVE' | translate }}</button>
+    </div>
+</ng-template>
+
+<ng-template #paymentModal let-modal>
+    <div class="modal-header">
+        <h5 class="modal-title">{{ 'AFFAIRES.HONORAIRES.PAYMENT_DETAILS' | translate }}</h5>
+        <button type="button" class="close" (click)="modal.dismiss()">
+            <span>&times;</span>
+        </button>
+    </div>
+    <div class="modal-body">
+        <div *ngFor="let pay of selectedCredit?.payedCredit; let i = index" class="card mb-3">
+            <div class="card-body">
+                <button type="button" class="close float-right" (click)="removePaymentFromBd(i, pay._id)">
+                    <span>&times;</span>
+                </button>
+                <h5 class="card-title">{{ 'AFFAIRES.HONORAIRES.PAYMENT_DETAILS' | translate }}</h5>
+                <p><strong>{{ 'AFFAIRES.HONORAIRES.AMOUNT' | translate }}:</strong> {{ pay.part | currency:'TND' }}</p>
+                <p><strong>{{ 'GENERAL.DATE' | translate }}:</strong> {{ pay.date | date }}</p>
+                <p><strong>{{ 'AFFAIRES.HONORAIRES.METHOD' | translate }}:</strong> {{ pay.method }}</p>
+                <p><strong>{{ 'AFFAIRES.HONORAIRES.NATURE' | translate }}:</strong> {{ pay.natureTranche }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="modal.close()">{{ 'GENERAL.CLOSE' | translate }}</button>
+        <button type="button" class="btn btn-primary" [disabled]="!selectedClient || !selectedAffaire || credit.totalCredit <= 0" (click)="saveCredit()">{{ 'GENERAL.SAVE' | translate }}</button>
+    </div>
+</ng-template>
+

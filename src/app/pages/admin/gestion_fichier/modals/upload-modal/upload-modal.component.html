@@ -1,0 +1,65 @@
+<div class="upload-modal">
+    <div class="modal-header">
+      <h2 class="modal-title">{{ 'DOCUMENTS.FILE_MANAGEMENT.UPLOAD_FILE' | translate }}</h2>
+      <button type="button" class="close" aria-label="Close" (click)="closeModal()">&times;</button>
+    </div>
+  
+    <div class="modal-body">
+      <div *ngIf="loading" class="d-flex justify-content-center">
+        <div class="spinner-border" role="status">
+            <span class="sr-only">{{ 'COMMON.LOADING' | translate }}</span>
+          </div>
+      </div>
+      <div *ngIf="!loading">
+        <div 
+          class="drag-drop-area"
+          (dragover)="onDragOver($event)" 
+          (dragleave)="onDragLeave($event)" 
+          (drop)="onDrop($event)"
+          [class.dragging]="isDragging"
+        >
+          <p *ngIf="!selectedFiles.length">{{ 'DOCUMENTS.FILE_MANAGEMENT.UPLOAD_FILE' | translate }}</p>
+          <p *ngIf="selectedFiles.length">{{ 'DOCUMENTS.FILE_MANAGEMENT.UPLOAD_FILE' | translate }}: {{ selectedFileNames }}</p>
+          <p>{{ 'GENERAL.OR' | translate }}</p>
+          <button (click)="fileInput.click()" class="btn btn-primary">{{ 'DOCUMENTS.FILE_MANAGEMENT.UPLOAD_FILE' | translate }}</button>
+        </div>
+  
+        <input 
+          type="file" 
+          #fileInput 
+          multiple 
+          accept=".pdf, image/*" 
+          (change)="onFileSelected($event)" 
+          hidden
+        />
+  
+        <div *ngIf="invalidFiles.length" class="invalid-files">
+          <p>{{ 'ERRORS.INVALID_FILES' | translate }}:</p>
+          <ul>
+            <li *ngFor="let file of invalidFiles">{{ file.name }} - {{ 'ERRORS.UNSUPPORTED_FILE_TYPE' | translate }}</li>
+          </ul>
+        </div>
+  
+        <button 
+          [disabled]="!selectedFiles.length" 
+          class="btn btn-danger mt-3" 
+          (click)="clearFiles()"
+        >
+          {{ 'GENERAL.CLEAR' | translate }}
+        </button>
+      </div>
+    </div>
+  
+    <div class="modal-footer">
+      <button 
+        [disabled]="!selectedFiles.length || loading" 
+        class="btn btn-primary mt-3" 
+        (click)="uploadFiles()"
+      >
+        {{ 'DOCUMENTS.FILE_MANAGEMENT.UPLOAD_FILE' | translate }}
+      </button>
+  
+      <button type="button" class="btn btn-secondary mt-3" (click)="activeModal.dismiss()">{{ 'GENERAL.CLOSE' | translate }}</button>
+    </div>
+  </div>
+  
